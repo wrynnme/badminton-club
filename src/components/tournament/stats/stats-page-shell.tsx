@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { MUTED_LINK_CLASS } from "@/lib/link-styles";
 import { TournamentLiveWrapper } from "@/components/tournament/tournament-live-wrapper";
 import type { ReactNode } from "react";
 
@@ -25,7 +26,7 @@ export async function StatsPageShell({
       <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className={MUTED_LINK_CLASS}
         >
           <ArrowLeft className="h-4 w-4" />
           {t("backLink")}

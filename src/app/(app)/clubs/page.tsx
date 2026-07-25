@@ -10,7 +10,8 @@ import { UpcomingSessionHero, type UpcomingSessionEntry } from "@/components/clu
 import { MySessionGroups } from "@/components/club/my-session-groups";
 import { buildMySessionGroups, type MySessionSourceRow } from "@/lib/club/my-sessions";
 import { fetchMySessionRows } from "@/lib/club/my-sessions.server";
-import { isSessionDone, liveSessions, todayBangkok } from "@/lib/club/session-done";
+import { doneSessions, isSessionDone, liveSessions, todayBangkok } from "@/lib/club/session-done";
+import { MUTED_LINK_CLASS } from "@/lib/link-styles";
 import { ownerOrAdminOrFilter } from "@/lib/owner-scope";
 
 export const dynamic = "force-dynamic";
@@ -189,7 +190,7 @@ export default async function ClubsPage() {
 
   const t = await getTranslations("club");
   // /clubs shows only live rounds (decision 2026-07-16) — done rounds (closed
-  // or past play_date) live on /clubs/mine, which renders the unfiltered list.
+  // or past play_date) live on /clubs/mine, the history page (Step 5 split).
   const liveRows = liveSessions(myRows, todayBkk);
   const myGroups = buildMySessionGroups(liveRows, todayBkk);
   const hasAny = namedSeries.length > 0 || myGroups.length > 0;
@@ -198,8 +199,7 @@ export default async function ClubsPage() {
   // hasAny (same live-filtered basis) so a player whose rounds all ended counts
   // as first-run again (two-doors + default button), never a mix of both.
   const playerOnly = hasAny && namedSeries.length === 0 && liveRows.every((r) => !r.managed);
-  // Rows filtered out of liveRows = done rounds → they live on /clubs/mine.
-  const doneCount = myRows.length - liveRows.length;
+  const doneCount = doneSessions(myRows, todayBkk).length;
 
   return (
     <div className="space-y-6">
@@ -269,7 +269,7 @@ export default async function ClubsPage() {
           {doneCount > 0 && (
             <Link
               href="/clubs/mine"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              className={MUTED_LINK_CLASS}
             >
               <History className="h-4 w-4" />
               {t("page.historyLink", { count: doneCount })}
@@ -278,7 +278,7 @@ export default async function ClubsPage() {
           {archivedCount > 0 && (
             <Link
               href="/clubs/archive"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              className={MUTED_LINK_CLASS}
             >
               <Archive className="h-4 w-4" />
               {t("series.archivedLink", { count: archivedCount })}

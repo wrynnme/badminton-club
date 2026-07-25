@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Trophy, Plus } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getTranslations } from "next-intl/server";
 import { TournamentCard } from "@/components/tournament/tournament-card";
 import type { Tournament } from "@/lib/types";
@@ -31,9 +32,19 @@ export default async function TournamentsPage() {
           <div className="flex items-center gap-2">
             {/* Sole entry to /tournaments/mine since the nav-restructure
                 (Step 5) removed it from the user menu + hamburger. */}
-            <Link href="/tournaments/mine">
-              <Button size="sm" variant="outline">{t("page.mineButton")}</Button>
-            </Link>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
+                    href="/tournaments/mine"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    {t("page.mineButton")}
+                  </Link>
+                }
+              />
+              <TooltipContent>{t("page.mineButtonTip")}</TooltipContent>
+            </Tooltip>
             <Link href="/tournaments/new">
               <Button size="sm">
                 <Plus className="h-4 w-4 mr-1" />

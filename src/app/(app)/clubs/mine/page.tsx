@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { MySessionGroups } from "@/components/club/my-session-groups";
 import { buildMySessionGroups } from "@/lib/club/my-sessions";
 import { fetchMySessionRows } from "@/lib/club/my-sessions.server";
-import { isSessionDone, todayBangkok } from "@/lib/club/session-done";
+import { doneSessions, todayBangkok } from "@/lib/club/session-done";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +21,7 @@ export default async function MyClubsPage() {
   const todayBkk = todayBangkok();
 
   const rows = session && !session.isGuest ? await fetchMySessionRows(sb, session.profileId) : [];
-  const doneRows = rows.filter((r) => isSessionDone(r, todayBkk));
-  const groups = buildMySessionGroups(doneRows, todayBkk);
+  const groups = buildMySessionGroups(doneSessions(rows, todayBkk), todayBkk);
 
   const t = await getTranslations("club");
 

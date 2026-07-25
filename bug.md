@@ -10,6 +10,18 @@ The only non-fix is an intentional **WON'T-FIX (locked design — do not re-open
 
 Dated entries below are the historical test-run / fix log (kept per the bug-tracking rule), not open bugs.
 
+### 2026-07-26 (ship-check → ✅ PASS) — flow Step 5: nav restructure (v0.56.0, branch `feat/nav-restructure`)
+
+**Review (2 agents: display-conditions/convention + spec-fidelity):** ไม่มี P0/P1 · spec ครบทั้ง 5 ข้อ · แก้ P2 6 เรื่อง — touch target แถวธีม/ภาษาใน hamburger `min-h-9`→`min-h-11` (คัดลอกสไตล์ dropdown เดสก์ท็อปมาใส่ผิวสัมผัส) · Tooltip บนปุ่ม "ของฉัน" (`mineButtonTip`) ตาม repo rule · comment ค้างที่ยังบอกว่า /clubs/mine = "unfiltered/full history" 3 จุด (clubs/page, session-done.ts, actions/clubs.ts) · badge "จบแล้ว" ซ้ำซ้อนบนหน้าประวัติ · EN "Mine"→"My tournaments". **ตั้งใจคง:** ลิงก์ประวัติซ่อนเมื่อ count=0 (ไม่โชว์ "(0)") — หน้าเข้าถึงได้ทาง URL เท่านั้นตอนไม่มีข้อมูล.
+
+**Simplify (2 agents: reuse + complexity/altitude):** เพิ่ม `doneSessions()` ใน session-done.ts เป็นคู่ตรงข้ามของ `liveSessions` แทนการลบเลข (`myRows.length - liveRows.length` ซ่อน invariant "liveRows ⊆ myRows" ที่ไม่มีอะไรบังคับ) + แทน filter มือในหน้า mine · `showDoneBadge` prop → derive `allDone` ในคอมโพเนนต์เอง (ตัด API surface + caller ไม่ต้องรู้ข้อเท็จจริงที่ data บอกอยู่แล้ว) + แบน ternary ซ้อนเป็น 2 guard · `MUTED_LINK_CLASS` ใน `src/lib/link-styles.ts` รวม className ลิงก์จาง 5 จุด (2 จุดใหม่เคย**ตก `transition-colors`** → drift) · ปุ่ม "ของฉัน" ใช้ `buttonVariants()` บน `<Link>` ตาม pattern repo แทน `<Link><Button>` ซ้อนใน TooltipTrigger · ย้าย "มีอะไรใหม่" ขึ้นก่อนธีม/ภาษาให้เมนูจบที่ toggle. **ตั้งใจข้าม:** ไม่รวมแถวธีม/ภาษา mobile+desktop เป็นคอมโพเนนต์เดียว (ต้องส่ง className+ขนาด toggle เข้าไป แพงกว่าที่ประหยัด 8 บรรทัด).
+
+**บั๊กที่เจอเองระหว่างแก้:** ย้าย "มีอะไรใหม่" เข้าไปใน branch `loggedIn` → ผู้ใช้ที่ยังไม่ล็อกอินบนมือถือจะไม่มีทางเข้าถึงเลย (เดสก์ท็อป anonymous ไม่มี UserMenu) → ย้ายกลับออกนอก conditional.
+
+**Live smoke (`SMOKE_S5_`, net-zero, prod DB, dev :3000):** เดสก์ท็อป — /clubs โชว์เฉพาะรอบ live + ลิงก์ "รอบที่จบแล้ว (1)" · คลิกลิงก์ → /clubs/mine หัวข้อ "ประวัติรอบตี" มีเฉพาะรอบ done, ไม่มี badge "จบแล้ว" สักอัน, ไม่มีปุ่มสร้าง · /tournaments ปุ่ม "ของฉัน" → /tournaments/mine. มือถือ 390px — header เหลือ "ก๊วนแบด + avatar + เมนู" (ไม่มีปุ่มธีม/ภาษาข้างนอก); hamburger = ก๊วน · ทัวร์นาเมนต์ · สร้างก๊วน · ชื่อ · โปรไฟล์ · ตั้งค่า · ออก · มีอะไรใหม่ · ธีม · ภาษา (ตรงสเปคเป๊ะ จบที่ toggle); anonymous = ก๊วน · ทัวร์นาเมนต์ · เข้าสู่ระบบ · มีอะไรใหม่ · ธีม · ภาษา ✓. console 0 error · teardown 0 แถวทั้ง 3 ตาราง. **หมายเหตุ process:** mint cookie รอบแรกเซ็น HMAC จาก JSON ดิบ (ต้องเซ็นจาก base64url string) → auth ไม่ผ่านแบบเงียบ เสียเวลา 1 รอบ.
+
+**Gates:** tsc 0 · vitest 933/933 · build OK · i18n parity th+en ผ่านสคริปต์เทียบ 5 namespace · ไม่มี DB migration.
+
 ### 2026-07-25 (brand gaps → ✅ PASS) — v0.55.2 (branch `feat/brand-gaps`)
 
 ปิดช่องว่างค้างจาก brand review 2026-07-21 ครบ 3 ข้อ: (1) TH hardcode → key ใหม่ `common.copyLink/copyFailed/loading` (th+en) ใช้ใน `share-link-row.tsx` + `loading-spinner.tsx` (แปลงเป็น client component — ทุก usage อยู่ใต้ `NextIntlClientProvider` ตรวจแล้ว) (2) `nav.guest` → "ผู้เยี่ยมชม"/"Guest" (3) ส้ม `--brand` ฝั่ง clubs: hero "วันนี้" ได้ `border-brand/60` + `CalendarDays` `text-brand` — semantic เดียวกับ Trophy (ส้ม = ไฮไลต์ ไม่ใช่ action); กติกาบันทึกใน brand-guidelines แล้ว. ระหว่างทาง: วาง JSX comment ผิดตำแหน่ง (expression ของ arrow ก่อน `<Card>`) → tsc 10 errors → ย้ายเข้า children context จบ. **Gates:** tsc 0 · vitest 933/933 · build OK · i18n parity th+en ครบ.
