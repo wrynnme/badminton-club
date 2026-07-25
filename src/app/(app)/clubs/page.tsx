@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Archive } from "lucide-react";
+import { Archive, History } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
@@ -198,6 +198,8 @@ export default async function ClubsPage() {
   // hasAny (same live-filtered basis) so a player whose rounds all ended counts
   // as first-run again (two-doors + default button), never a mix of both.
   const playerOnly = hasAny && namedSeries.length === 0 && liveRows.every((r) => !r.managed);
+  // Rows filtered out of liveRows = done rounds → they live on /clubs/mine.
+  const doneCount = myRows.length - liveRows.length;
 
   return (
     <div className="space-y-6">
@@ -260,15 +262,28 @@ export default async function ClubsPage() {
         </>
       )}
 
-      {archivedCount > 0 && (
-        <div>
-          <Link
-            href="/clubs/archive"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <Archive className="h-4 w-4" />
-            {t("series.archivedLink", { count: archivedCount })}
-          </Link>
+      {(doneCount > 0 || archivedCount > 0) && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          {/* Sole entry to /clubs/mine (ประวัติรอบตี) since the nav-restructure
+              (Step 5) removed it from the user menu + hamburger. */}
+          {doneCount > 0 && (
+            <Link
+              href="/clubs/mine"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <History className="h-4 w-4" />
+              {t("page.historyLink", { count: doneCount })}
+            </Link>
+          )}
+          {archivedCount > 0 && (
+            <Link
+              href="/clubs/archive"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <Archive className="h-4 w-4" />
+              {t("series.archivedLink", { count: archivedCount })}
+            </Link>
+          )}
         </div>
       )}
     </div>

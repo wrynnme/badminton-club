@@ -5,6 +5,8 @@ import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 import {
   Popover,
   PopoverContent,
@@ -47,17 +49,9 @@ export function MobileNav({
           {t("tournaments")}
         </Link>
         {loggedIn && !isGuest && (
-          <>
-            <Link href="/clubs/mine" className={item}>
-              {t("myClubs")}
-            </Link>
-            <Link href="/tournaments/mine" className={item}>
-              {t("myTournaments")}
-            </Link>
-            <Link href="/clubs/new" className={item}>
-              {t("createClub")}
-            </Link>
-          </>
+          <Link href="/clubs/new" className={item}>
+            {t("createClub")}
+          </Link>
         )}
         <div className="my-1 border-t" />
         {loggedIn ? (
@@ -90,6 +84,16 @@ export function MobileNav({
           </Link>
         )}
         <div className="my-1 border-t" />
+        {/* Theme + language moved here from the mobile header (Step 5) — same
+            placement as the desktop UserMenu so both menus end alike. */}
+        <div className="flex min-h-9 items-center justify-between gap-2 rounded-md px-3">
+          <span className="text-sm text-muted-foreground">{t("theme")}</span>
+          <ThemeToggle className="size-7" iconClassName="h-3.5 w-3.5" />
+        </div>
+        <div className="flex min-h-9 items-center justify-between gap-2 rounded-md px-3">
+          <span className="text-sm text-muted-foreground">{t("language")}</span>
+          <LocaleSwitcher />
+        </div>
         <Link href="/whats-new" className={item}>
           {t("whatsNew")}
         </Link>
