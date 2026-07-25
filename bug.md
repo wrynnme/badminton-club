@@ -10,6 +10,10 @@ The only non-fix is an intentional **WON'T-FIX (locked design — do not re-open
 
 Dated entries below are the historical test-run / fix log (kept per the bug-tracking rule), not open bugs.
 
+### 2026-07-25 (brand gaps → ✅ PASS) — v0.55.2 (branch `feat/brand-gaps`)
+
+ปิดช่องว่างค้างจาก brand review 2026-07-21 ครบ 3 ข้อ: (1) TH hardcode → key ใหม่ `common.copyLink/copyFailed/loading` (th+en) ใช้ใน `share-link-row.tsx` + `loading-spinner.tsx` (แปลงเป็น client component — ทุก usage อยู่ใต้ `NextIntlClientProvider` ตรวจแล้ว) (2) `nav.guest` → "ผู้เยี่ยมชม"/"Guest" (3) ส้ม `--brand` ฝั่ง clubs: hero "วันนี้" ได้ `border-brand/60` + `CalendarDays` `text-brand` — semantic เดียวกับ Trophy (ส้ม = ไฮไลต์ ไม่ใช่ action); กติกาบันทึกใน brand-guidelines แล้ว. ระหว่างทาง: วาง JSX comment ผิดตำแหน่ง (expression ของ arrow ก่อน `<Card>`) → tsc 10 errors → ย้ายเข้า children context จบ. **Gates:** tsc 0 · vitest 933/933 · build OK · i18n parity th+en ครบ.
+
 ### 2026-07-21 (brand review → fixes → ✅ PASS) — v0.55.1 (branch `feat/brand-consistency`)
 
 Brand consistency audit (skill `/ui-ux-pro-max:brand review`) พบช่องว่างหลัก 3 ข้อ → แก้ 2 ข้อแรกในรอบนี้: (1) EN locale ใช้ "Badminton Club" แทนชื่อแบรนด์ → ล็อกเป็น **"Kuanbad"** (`nav.brand` + `home.hero.title`) (2) หน้า `(public)` ไม่มีแบรนด์เลย → เพิ่ม footer badge "สร้างด้วย ก๊วนแบด" (`nav.madeWith`, th+en) ใน layout ครอบทุกหน้า public. (3) LINE ไม่เอ่ยแบรนด์ = บันทึกเป็น "การตัดสินใจ" ใน `docs/brand-guidelines.md` (สร้างใหม่ — source of truth: ชื่อ/โลโก้/สี/typography/voice/checklist). ค้างไว้ตาม review: ส้ม `--brand` ฝั่ง clubs, TH hardcode ใน `share-link-row`/`loading-spinner` aria, `nav.guest` ไม่แปล. **Gates:** tsc 0 · vitest 933/933 · build OK · i18n parity `madeWith` ครบ th+en.

@@ -29,7 +29,7 @@ Source of truth ของแบรนด์ ใช้เทียบเวลา
 | Token | Light | Dark | ใช้กับ |
 |---|---|---|---|
 | `--primary` | `oklch(0.488 0.243 264.376)` = `#1447E6` | `oklch(0.424 0.199 265.638)` = `#193CB8` | ปุ่มหลัก, ลิงก์, progress bar |
-| `--brand` | `#F18303` | `#F18303` | accent ส้ม (ปัจจุบัน: Trophy ฝั่ง tournament) |
+| `--brand` | `#F18303` | `#F18303` | accent ส้ม = "จุดไฮไลต์" (Trophy ฝั่ง tournament · state "วันนี้" ใน hero ฝั่ง clubs) — ไม่ใช้กับปุ่ม action (นั่นคือหน้าที่ `--primary`) |
 | `--accent` / `--secondary` | neutral gray | neutral gray | shadcn hover/selected — **ไม่ใช่สีแบรนด์** |
 
 - `BRAND_THEME_COLOR` (`src/lib/brand.ts`) = hex ของ `--primary` light — แก้ `--primary` เมื่อไหร่ต้อง sync ที่นั่น (มี comment กำกับ)
@@ -65,4 +65,4 @@ Source of truth ของแบรนด์ ใช้เทียบเวลา
 - [ ] string ใหม่เข้า catalog ทั้ง th+en, register ตรงตามข้อ 5
 - [ ] surface public ใหม่มี brand badge
 
-ช่องว่างที่รู้แล้วยังไม่แก้ (จาก review 2026-07-21): ส้ม `--brand` ยังไม่ถูกใช้ฝั่ง clubs · สตริง TH hardcode ใน `share-link-row.tsx` / `loading-spinner.tsx` aria · `nav.guest` ไม่แปล · ไม่มี footer ฝั่ง `(app)`.
+ช่องว่างที่รู้แล้วยังไม่แก้ (จาก review 2026-07-21): ไม่มี footer ฝั่ง `(app)` (ยอมรับไว้ก่อน — web-app ไม่บังคับ). ปิดแล้ว v0.55.2: ส้ม `--brand` ฝั่ง clubs (hero "วันนี้") · TH hardcode ใน `share-link-row`/`loading-spinner` → key `common.copyLink/copyFailed/loading` · `nav.guest` แปลครบ.
