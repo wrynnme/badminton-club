@@ -35,8 +35,11 @@ export async function UpcomingSessionHero({ entries }: { entries: UpcomingSessio
     <section className="space-y-2">
       <h2 className="font-semibold text-sm text-muted-foreground">{t("page.upcomingHeading")}</h2>
       <div className="space-y-2">
+        {/* Today rows use the orange half of the brand pair (--brand) — same
+            semantic as the tournament Trophy: orange = the highlight, blue =
+            actions. The "วันนี้" badge still carries the info in text. */}
         {entries.map((e) => (
-          <Card key={e.sessionId} className={e.isToday ? "border-primary/60" : undefined}>
+          <Card key={e.sessionId} className={e.isToday ? "border-brand/60" : undefined}>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
@@ -45,7 +48,7 @@ export async function UpcomingSessionHero({ entries }: { entries: UpcomingSessio
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
-                    <CalendarDays className="h-4 w-4" />
+                    <CalendarDays className={e.isToday ? "h-4 w-4 text-brand" : "h-4 w-4"} />
                     {format(new Date(e.play_date), "EEE d MMM", { locale: dateFnsLocaleOf(locale) })}{" "}
                     {e.start_time.slice(0, 5)}–{e.end_time.slice(0, 5)}
                   </span>

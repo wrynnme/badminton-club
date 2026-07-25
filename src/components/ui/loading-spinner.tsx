@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export function LoadingSpinner({
@@ -7,6 +10,7 @@ export function LoadingSpinner({
   className?: string;
   fullscreen?: boolean;
 }) {
+  const t = useTranslations("common");
   return (
     <div
       className={cn(
@@ -15,7 +19,7 @@ export function LoadingSpinner({
         className,
       )}
     >
-      <span className="loader" role="status" aria-label="กำลังโหลด" />
+      <span className="loader" role="status" aria-label={t("loading")} />
     </div>
   );
 }

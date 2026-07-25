@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Copy, Check, QrCode } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -35,6 +36,7 @@ export function ShareLinkRow({
   qrTitle: string;
   trailing?: ReactNode;
 }) {
+  const t = useTranslations("common");
   const [origin, setOrigin] = useState(appUrl);
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -51,14 +53,14 @@ export function ShareLinkRow({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("คัดลอกไม่สำเร็จ — คัดลอกลิงก์ด้วยตนเอง");
+      toast.error(t("copyFailed"));
     }
   };
 
   return (
     <div className="flex gap-2">
       <Input value={url} readOnly className="h-8 flex-1 font-mono text-xs" />
-      <Button size="sm" variant="outline" className="h-8 shrink-0" aria-label="คัดลอกลิงก์" onClick={copy}>
+      <Button size="sm" variant="outline" className="h-8 shrink-0" aria-label={t("copyLink")} onClick={copy}>
         {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
       </Button>
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
