@@ -22,6 +22,19 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.55.1",
+    date: "2026-07-21",
+    groups: [
+      {
+        type: "improved",
+        items: [
+          "หน้าแชร์สาธารณะ (ลิงก์ดูทัวร์/TV/สาย) มีป้าย \"สร้างด้วย ก๊วนแบด\" กดกลับหน้าแรกได้ — คนที่ได้ลิงก์รู้ว่านี่แอปอะไร",
+          "โหมดภาษาอังกฤษใช้ชื่อแอป \"Kuanbad\" แล้ว (เดิมแสดงเป็นคำทั่วไป \"Badminton Club\")",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.55.0",
     date: "2026-07-21",
     groups: [
