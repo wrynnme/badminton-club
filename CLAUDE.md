@@ -243,6 +243,7 @@ All MCP servers are defined in repo `.mcp.json` (project scope) — the claude.a
 - **supabase** (HTTP): apply migrations, run SQL, list tables — use `apply_migration` for all DDL. Needs OAuth: run `claude mcp login supabase` once per machine.
 - **vercel** (HTTP): Vercel project/deployment tools. Needs OAuth: run `claude mcp login vercel`.
 - **shadcn**: browse and add components (stdio, no auth).
+- **line-bot** (`@line/line-bot-mcp-server@0.5.0`, stdio): LINE Messaging API tools — push/broadcast text + Flex, `get_profile`, `get_message_quota`, rich-menu CRUD. Spawned by `scripts/mcp-line-bot.sh`, which reads `LINE_MESSAGING_CHANNEL_ACCESS_TOKEN` (required) + `LINE_DESTINATION_USER_ID` (optional default recipient) from `.env.local` at launch and forwards **only** those two as `CHANNEL_ACCESS_TOKEN` / `DESTINATION_USER_ID`. No token lives in `.mcp.json`. Same Messaging API channel the app's `notifyTournamentEvent` / `line-club.ts` use — **push/broadcast tools send to real users**, so treat them as R1 and confirm before firing.
 
 Do not enable the claude.ai Supabase/Vercel connectors alongside these — two servers for the same backend shadow each other and make MCP look broken.
 
