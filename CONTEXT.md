@@ -222,3 +222,34 @@ See ADR 0001.
   any ambiguous / already-linked / not-found case drops into the **link pool** for a
   manager instead. A fast-path *alongside* the join-link pool (v0.34.0), not a
   replacement. The roster `display_name` is always preserved (no name-choice dialog).
+
+## Tournament class (รุ่นแข่ง)
+
+Vocabulary for the **tournament** side (`mode = competition`), which is a separate
+world from the club roster above. Grilled 2026-08-01 while designing the cross-team
+format.
+
+- **Class (รุ่น)** — a `tournament_classes` row: the event a pair enters (`BG`, `N`,
+  `S`, …). Event-scoped, never a property of a player: a person's "class" is simply
+  whichever event their pair joined, and the player/team master data is untouched.
+  Distinct from **Division**, the `sports_day` concept that buckets pairs by summed
+  skill via `pair_division_thresholds`. A tournament uses one or the other, never both.
+- **Cross-team rule** — inside a **group**, no two pairs from the same team may sit
+  together, so teammates never have to play each other. It is the constraint that
+  caps a group at *(number of teams)* pairs — not a preference, and the reason
+  `balancedTeamGroupAssignment` refuses a class where any team sent more pairs than
+  there are groups.
+- **Cross-team round robin (เจอทุกคู่ต่างทีม)** — the format added 2026-08-01: no
+  groups at all; every pair meets **every pair from every other team** in its class,
+  and never a teammate. With two teams of five that is 25 matches and five per pair;
+  with three teams of five, 75 and ten. Standings rank the whole class, which is
+  meaningful here precisely because every pair met the same opponents — unlike
+  cross-group ranking, which the code refuses for the opposite reason.
+- **Balanced class** — one where every team entered the same number of pairs. Only
+  then do all pairs play an equal number of cross-team matches, so league points
+  compare fairly. An unbalanced class still runs; pairs from the *smaller* team play
+  *more* matches, and the UI warns rather than blocks.
+- **Pair composition freeze** — a pair's class and its two members lock the moment it
+  appears in any match row, played or merely scheduled; only its display name stays
+  editable. Protects recorded results from being silently reattributed to a different
+  pairing.
