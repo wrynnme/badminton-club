@@ -38,12 +38,16 @@ export function PairEditDialog({
   );
   const [isPending, startTransition] = useTransition();
 
-  // Re-seed when a different pair opens in the same mounted dialog.
+  // Re-seed whenever the dialog opens (discards any stale unsaved edits left
+  // over from a previous open/cancel of the same pair), and also whenever a
+  // different pair is swapped in while the dialog stays mounted+open. Skips
+  // the close transition so it never fires against a hidden dialog.
   useEffect(() => {
+    if (!open) return;
     setName(pair.display_pair_name ?? "");
     setClassId(pair.class_id ?? "");
     setMembers([pair.player_id_1, pair.player_id_2].filter((id): id is string => !!id));
-  }, [pair]);
+  }, [pair, open]);
 
   const blocked = blockedPairEditFields(matchCount);
   const locked = blocked.length > 0;
