@@ -782,5 +782,22 @@
     "tvPublicBracketEmpty": "ยังไม่มีสายน็อคเอ้า",
     "tvPublicBracketExitLabel": "ออก",
     "pairPageBack": "กลับ"
+  },
+  "pairEditDialog": {
+    "title": "แก้ไขคู่",
+    "fieldName": "ชื่อคู่",
+    "placeholderName": "ไม่ตั้งชื่อก็ได้",
+    "fieldClass": "Class",
+    "fieldMembers": "ผู้เล่นในคู่",
+    "hintSelectTwo": "เลือกผู้เล่น 2 คน",
+    "lockedNotice": "คู่นี้ลงแข่งไปแล้ว {count} แมตช์ — แก้ได้เฉพาะชื่อคู่",
+    "btnSave": "บันทึก",
+    "btnCancel": "ยกเลิก",
+    "btnDelete": "ลบคู่นี้",
+    "confirmDelete": "ลบคู่นี้ใช่ไหม? แมตช์ที่คู่นี้ลงจะไม่มีผู้เล่น",
+    "toastSaved": "บันทึกคู่แล้ว",
+    "toastDeleted": "ลบคู่แล้ว",
+    "tooltipEdit": "แก้ไขคู่",
+    "ariaEdit": "แก้ไขคู่"
   }
 }

@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Loader2, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { updatePairAction, deletePairAction } from "@/lib/actions/pairs";
+import { blockedPairEditFields } from "@/lib/tournament/pair-edit-guards";
+import type { PairWithPlayers, TeamWithPlayers, TournamentClass } from "@/lib/types";
+
+export function PairEditDialog({
+  pair,
+  teamPlayers,
+  classes,
+  matchCount,
+  open,
+  onOpenChange,
+}: {
+  pair: PairWithPlayers;
+  teamPlayers: TeamWithPlayers["players"];
+  classes: TournamentClass[];
+  matchCount: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("tournament");
+  const [name, setName] = useState(pair.display_pair_name ?? "");
+  const [classId, setClassId] = useState(pair.class_id ?? "");
+  const [members, setMembers] = useState<string[]>(
+    [pair.player_id_1, pair.player_id_2].filter((id): id is string => !!id),
+  );
+  const [isPending, startTransition] = useTransition();
+
+  // Re-seed when a different pair opens in the same mounted dialog.
+  useEffect(() => {
+    setName(pair.display_pair_name ?? "");
+    setClassId(pair.class_id ?? "");
+    setMembers([pair.player_id_1, pair.player_id_2].filter((id): id is string => !!id));
+  }, [pair]);
+
+  const blocked = blockedPairEditFields(matchCount);
+  const locked = blocked.length > 0;
+
+  const toggleMember = (pid: string) => {
+    setMembers((s) => {
+      if (s.includes(pid)) return s.filter((id) => id !== pid);
+      if (s.length >= 2) return [s[1], pid];
+      return [...s, pid];
+    });
+  };
+
+  const save = () => startTransition(async () => {
+    if (!locked && members.length !== 2) {
+      toast.error(t("pairEditDialog.hintSelectTwo"));
+      return;
+    }
+    const res = await updatePairAction({
+      pairId: pair.id,
+      name: name.trim() || null,
+      ...(locked ? {} : { classId: classId || null, playerIds: [members[0], members[1]] as [string, string] }),
+    });
+    if (res && "error" in res) { toast.error(res.error); return; }
+    toast.success(t("pairEditDialog.toastSaved"));
+    onOpenChange(false);
+  });
+
+  const remove = () => {
+    if (!confirm(t("pairEditDialog.confirmDelete"))) return;
+    startTransition(async () => {
+      const res = await deletePairAction(pair.id);
+      if (res && "error" in res) { toast.error(res.error); return; }
+      toast.success(t("pairEditDialog.toastDeleted"));
+      onOpenChange(false);
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("pairEditDialog.title")}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {locked && (
+            <p className="text-xs rounded border border-warning/40 bg-warning/10 text-warning px-2 py-1.5">
+              {t("pairEditDialog.lockedNotice", { count: matchCount })}
+            </p>
+          )}
+
+          <div className="space-y-1.5">
+            <Label htmlFor="pair-name">{t("pairEditDialog.fieldName")}</Label>
+            <Input id="pair-name" value={name} onChange={(e) => setName(e.target.value)}
+              placeholder={t("pairEditDialog.placeholderName")} />
+          </div>
+
+          {classes.length > 0 && (
+            <div className="space-y-1.5">
+              <Label htmlFor="pair-class">{t("pairEditDialog.fieldClass")}</Label>
+              <Select value={classId} onValueChange={(v) => setClassId(v ?? "")} disabled={locked}>
+                <SelectTrigger id="pair-class" className="w-full">
+                  <SelectValue placeholder={t("pairEditDialog.fieldClass")}>
+                    {(value) => {
+                      const c = classes.find((x) => x.id === value);
+                      return c ? `${c.code} — ${c.name}` : t("pairEditDialog.fieldClass");
+                    }}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {classes.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.code} — {c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label>{t("pairEditDialog.fieldMembers")}</Label>
+            <p className="text-xs text-muted-foreground">{t("pairEditDialog.hintSelectTwo")}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {teamPlayers.map((p) => (
+                <Button key={p.id} type="button" size="sm" disabled={locked}
+                  variant={members.includes(p.id) ? "default" : "outline"}
+                  className="h-7 text-xs px-2"
+                  onClick={() => toggleMember(p.id)}>
+                  {p.role === "captain" && "★ "}{p.display_name}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {pair.pair_level && (
+            <Badge variant="outline" className="text-[10px]">{pair.pair_level}</Badge>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-2">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button type="button" variant="ghost" size="sm" disabled={isPending}
+                  className="text-destructive hover:text-destructive" onClick={remove}>
+                  <Trash2 className="h-4 w-4" />
+                  {t("pairEditDialog.btnDelete")}
+                </Button>
+              }
+            />
+            <TooltipContent>{t("pairEditDialog.confirmDelete")}</TooltipContent>
+          </Tooltip>
+          <div className="flex gap-2">
+            <Button type="button" variant="ghost" size="sm" disabled={isPending}
+              onClick={() => onOpenChange(false)}>
+              {t("pairEditDialog.btnCancel")}
+            </Button>
+            <Button type="button" size="sm" disabled={isPending} onClick={save}>
+              {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t("pairEditDialog.btnSave")}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

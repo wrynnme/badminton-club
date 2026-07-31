@@ -782,5 +782,22 @@
     "tvPublicBracketEmpty": "No knockout bracket yet",
     "tvPublicBracketExitLabel": "Exit",
     "pairPageBack": "Back"
+  },
+  "pairEditDialog": {
+    "title": "Edit pair",
+    "fieldName": "Pair name",
+    "placeholderName": "Optional",
+    "fieldClass": "Class",
+    "fieldMembers": "Members",
+    "hintSelectTwo": "Pick two players",
+    "lockedNotice": "This pair has played {count} match(es) — only the name can be changed",
+    "btnSave": "Save",
+    "btnCancel": "Cancel",
+    "btnDelete": "Delete this pair",
+    "confirmDelete": "Delete this pair? Matches it played will be left without players.",
+    "toastSaved": "Pair saved",
+    "toastDeleted": "Pair deleted",
+    "tooltipEdit": "Edit pair",
+    "ariaEdit": "Edit pair"
   }
 }
