@@ -15,6 +15,7 @@ import { EntityLink } from "@/components/tournament/stats/entity-link";
 import { PairScheduleLink } from "@/components/tournament/pair-schedule-link";
 import { PairEditDialog } from "@/components/tournament/pair-edit-dialog";
 import { classToneById, type ClassTone } from "@/lib/tournament/class-color";
+import { sortPlayersByLevel } from "@/lib/tournament/player-sort";
 import type { Level, Match, TeamWithPlayers, PairWithPlayers, TournamentClass } from "@/lib/types";
 
 function CreatePairForm({ teamId, availablePlayers, classes = [], levelById, onDone }: {
@@ -220,7 +221,10 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
   const [adding, setAdding] = useState(false);
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
   const pairedIds = new Set(pairs.flatMap((p) => [p.player_id_1, p.player_id_2].filter(Boolean) as string[]));
-  const available = team.players.filter((p) => !pairedIds.has(p.id));
+  // Both pickers list the roster weakest-band-first so an owner can scan by skill
+  // instead of by the order players happened to be added.
+  const rosterByLevel = sortPlayersByLevel(team.players, levels);
+  const available = rosterByLevel.filter((p) => !pairedIds.has(p.id));
   const classCodeById = new Map(classes.map((c) => [c.id, c.code]));
   const levelById = new Map(levels.map((l) => [l.id, l.label]));
   // Derive tone per pair so the badge colour matches the class position in the palette.
@@ -274,7 +278,7 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
         {editingPair && (
           <PairEditDialog
             pair={editingPair}
-            teamPlayers={team.players}
+            teamPlayers={rosterByLevel}
             classes={classes}
             matchCount={matchCountByPair.get(editingPair.id) ?? 0}
             pairedPlayerIds={pairedIds}
