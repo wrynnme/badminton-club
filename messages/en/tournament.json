@@ -33,7 +33,6 @@
     "memberNameRequired": "Member name required",
     "toastTeamAdded": "Team added",
     "toastMemberAdded": "Member added",
-    "toastPlayerEdited": "Player updated",
     "toastPlayerRemoved": "Player removed",
     "toastTeamDeleted": "Team deleted",
     "toastBulkAllReady": "Everyone is already checked in",
@@ -72,11 +71,9 @@
     "ariaBulkCheckIn": "Check in all in team {name}",
     "ariaCollapse": "Collapse",
     "ariaExpand": "Expand",
-    "ariaEdit": "Edit",
     "ariaRemovePlayer": "Remove player",
     "ariaAddMember": "Add member to team {name}",
     "ariaDeleteTeam": "Delete team",
-    "ariaSave": "Save",
     "emptyMembers": "No members yet",
     "emptyTeams": "No teams yet — click \"Add team\" to start",
     "sectionTeams": "Teams",
@@ -782,5 +779,33 @@
     "tvPublicBracketEmpty": "No knockout bracket yet",
     "tvPublicBracketExitLabel": "Exit",
     "pairPageBack": "Back"
+  },
+  "pairEditDialog": {
+    "title": "Edit pair",
+    "fieldName": "Pair name",
+    "placeholderName": "Optional",
+    "fieldClass": "Class",
+    "fieldMembers": "Members",
+    "hintSelectTwo": "Pick two players",
+    "lockedNotice": "This pair is already in {count} scheduled match(es) — only the name can be changed",
+    "btnSave": "Save",
+    "btnCancel": "Cancel",
+    "btnDelete": "Delete this pair",
+    "confirmDelete": "Delete this pair? Matches it played will be left without players.",
+    "confirmDeleteLocked": "Delete this pair? {count} scheduled match(es) will be left without players and any recorded result becomes unattributable",
+    "toastSaved": "Pair saved",
+    "toastDeleted": "Pair deleted",
+    "tooltipEdit": "Edit {name}",
+    "ariaEdit": "Edit pair {name}"
+  },
+  "playerEditDialog": {
+    "title": "Edit player",
+    "fieldName": "Name",
+    "fieldLevel": "Level",
+    "btnSave": "Save",
+    "btnCancel": "Cancel",
+    "toastSaved": "Player saved",
+    "tooltipEdit": "Edit {name}",
+    "ariaEdit": "Edit player {name}"
   }
 }

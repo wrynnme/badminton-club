@@ -22,6 +22,18 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.56.0",
+    date: "2026-08-01",
+    groups: [
+      {
+        type: "improved",
+        items: [
+          "แก้ไขคู่ได้แล้ว — เปลี่ยนชื่อคู่ ย้าย class และสลับตัวผู้เล่นผ่านหน้าต่างแก้ไข (คู่ที่ลงแข่งไปแล้วแก้ได้เฉพาะชื่อ) · แก้ไขผู้เล่นย้ายมาอยู่ในหน้าต่างแก้ไขแทนการแก้ในแถว",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.55.2",
     date: "2026-07-25",
     groups: [
