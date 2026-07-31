@@ -209,7 +209,9 @@
     "pairMatchInsertFailed": "สร้างแมตช์คู่ไม่สำเร็จ",
     "noGroupMatches": "ยังไม่มีแมตช์รอบกลุ่ม — สร้างกลุ่มก่อน",
     "insufficientAdvancingPairs": "คู่ที่ผ่านรอบมีไม่ถึง 2 คู่",
-    "knockoutInsertFailed": "สร้างสายน็อกเอาต์ไม่สำเร็จ"
+    "knockoutInsertFailed": "สร้างสายน็อกเอาต์ไม่สำเร็จ",
+    "crossTeamNeedsTwoTeams": "รุ่นนี้มีคู่จากทีมเดียว — รูปแบบเจอทุกคู่ต่างทีมต้องมีอย่างน้อย 2 ทีม",
+    "crossTeamMinTwoPairs": "ต้องมีอย่างน้อย 2 คู่ในรุ่นนี้"
   },
   "match": {
     "alreadyCompleted": "แมตช์นี้บันทึกผลแล้ว — รีเซ็ตก่อนแก้ไข",

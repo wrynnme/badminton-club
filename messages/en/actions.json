@@ -209,7 +209,9 @@
     "pairMatchInsertFailed": "Failed to insert pair matches",
     "noGroupMatches": "No group-stage matches yet — generate groups first",
     "insufficientAdvancingPairs": "Fewer than 2 pairs advanced from groups",
-    "knockoutInsertFailed": "Failed to create knockout bracket"
+    "knockoutInsertFailed": "Failed to create knockout bracket",
+    "crossTeamNeedsTwoTeams": "Every pair in this class is from the same team — the cross-team format needs at least two teams",
+    "crossTeamMinTwoPairs": "This class needs at least two pairs"
   },
   "match": {
     "alreadyCompleted": "This match already has a score recorded — reset before editing",
