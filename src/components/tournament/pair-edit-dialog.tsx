@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -38,15 +38,33 @@ export function PairEditDialog({
   );
   const [isPending, startTransition] = useTransition();
 
+  // Tracks the pair id we last seeded fields from during the current "open"
+  // session (null once the dialog is closed).
+  const seededPairIdRef = useRef<string | null>(null);
+
   // Re-seed whenever the dialog opens (discards any stale unsaved edits left
   // over from a previous open/cancel of the same pair), and also whenever a
-  // different pair is swapped in while the dialog stays mounted+open. Skips
-  // the close transition so it never fires against a hidden dialog.
+  // different pair is swapped in while the dialog stays mounted+open.
+  //
+  // Keyed on `pair.id`, not the `pair` object reference: the tournament page
+  // sits inside TournamentLiveWrapper, which fires a debounced
+  // router.refresh() on ANY match/tournament change in the whole tournament —
+  // not just the pair being edited. That refresh re-runs the page's Supabase
+  // queries and hands every pair a brand-new (but same-id) object. If this
+  // effect fired on object identity alone, that unrelated refresh would
+  // reseed mid-edit and silently wipe whatever the owner is typing/selecting.
+  // The ref is cleared on close so reopening — even on the same pair — still
+  // always reseeds from the latest saved values (the Task 3 behaviour).
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      seededPairIdRef.current = null;
+      return;
+    }
+    if (seededPairIdRef.current === pair.id) return;
     setName(pair.display_pair_name ?? "");
     setClassId(pair.class_id ?? "");
     setMembers([pair.player_id_1, pair.player_id_2].filter((id): id is string => !!id));
+    seededPairIdRef.current = pair.id;
   }, [pair, open]);
 
   const blocked = blockedPairEditFields(matchCount);
