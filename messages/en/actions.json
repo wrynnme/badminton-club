@@ -169,7 +169,7 @@
     "playerAlreadyPaired": "One or more players are already paired",
     "createPairFailed": "Failed to create pair",
     "deletePairFailed": "Failed to delete pair",
-    "pairAlreadyPlayed": "This pair has already played — its class and members can no longer be changed",
+    "pairAlreadyPlayed": "This pair is already in a scheduled match — its class and members can no longer be changed",
     "savePairFailed": "Could not save the pair",
     "selectFromSearch": "Select a user from the search results",
     "userNotFound": "User not found",

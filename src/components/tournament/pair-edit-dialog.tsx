@@ -20,6 +20,7 @@ export function PairEditDialog({
   teamPlayers,
   classes,
   matchCount,
+  pairedPlayerIds,
   open,
   onOpenChange,
 }: {
@@ -27,6 +28,8 @@ export function PairEditDialog({
   teamPlayers: TeamWithPlayers["players"];
   classes: TournamentClass[];
   matchCount: number;
+  /** Ids of players already in some pair on this team (including this pair's own two). */
+  pairedPlayerIds: Set<string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -70,6 +73,13 @@ export function PairEditDialog({
   const blocked = blockedPairEditFields(matchCount);
   const locked = blocked.length > 0;
 
+  // Deleting stays enabled even when the pair is locked (deliberate — see
+  // pair-edit-guards.ts), but the confirmation copy must say what actually
+  // happens: a locked pair has scheduled matches that will lose their players.
+  const deleteConfirmMsg = matchCount > 0
+    ? t("pairEditDialog.confirmDeleteLocked", { count: matchCount })
+    : t("pairEditDialog.confirmDelete");
+
   const toggleMember = (pid: string) => {
     setMembers((s) => {
       if (s.includes(pid)) return s.filter((id) => id !== pid);
@@ -94,7 +104,7 @@ export function PairEditDialog({
   });
 
   const remove = () => {
-    if (!confirm(t("pairEditDialog.confirmDelete"))) return;
+    if (!confirm(deleteConfirmMsg)) return;
     startTransition(async () => {
       const res = await deletePairAction(pair.id);
       if (res && "error" in res) { toast.error(res.error); return; }
@@ -148,14 +158,23 @@ export function PairEditDialog({
             <Label>{t("pairEditDialog.fieldMembers")}</Label>
             <p className="text-xs text-muted-foreground">{t("pairEditDialog.hintSelectTwo")}</p>
             <div className="flex flex-wrap gap-1.5">
-              {teamPlayers.map((p) => (
-                <Button key={p.id} type="button" size="sm" disabled={locked}
-                  variant={members.includes(p.id) ? "default" : "outline"}
-                  className="h-7 text-xs px-2"
-                  onClick={() => toggleMember(p.id)}>
-                  {p.role === "captain" && "★ "}{p.display_name}
-                </Button>
-              ))}
+              {teamPlayers.map((p) => {
+                // A player already paired elsewhere on this team can't be picked —
+                // except this pair's own two original members, who show up in
+                // `pairedPlayerIds` simply because they belong to this pair.
+                const isOwnMember = p.id === pair.player_id_1 || p.id === pair.player_id_2;
+                const disabledByPairing = pairedPlayerIds.has(p.id) && !isOwnMember;
+                const selected = members.includes(p.id);
+                return (
+                  <Button key={p.id} type="button" size="sm" disabled={locked || disabledByPairing}
+                    variant={selected ? "default" : "outline"}
+                    aria-pressed={selected}
+                    className="h-7 text-xs px-2"
+                    onClick={() => toggleMember(p.id)}>
+                    {p.role === "captain" && "★ "}{p.display_name}
+                  </Button>
+                );
+              })}
             </div>
           </div>
 
@@ -175,7 +194,7 @@ export function PairEditDialog({
                 </Button>
               }
             />
-            <TooltipContent>{t("pairEditDialog.confirmDelete")}</TooltipContent>
+            <TooltipContent>{deleteConfirmMsg}</TooltipContent>
           </Tooltip>
           <div className="flex gap-2">
             <Button type="button" variant="ghost" size="sm" disabled={isPending}

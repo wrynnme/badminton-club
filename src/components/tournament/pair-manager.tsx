@@ -131,6 +131,12 @@ function PairItem({ pair, isOwner, color, classCode, classTone, levelById, onEdi
     p1?.level_id ? levelById.get(p1.level_id) : undefined,
     p2?.level_id ? levelById.get(p2.level_id) : undefined,
   ].filter((v): v is string => !!v);
+  // Gives the edit button a distinct accessible name per pair instead of the
+  // same generic "Edit pair" on every row: pair name → member names → short id.
+  const pairDisplayName =
+    pair.display_pair_name
+    || [p1?.display_name, p2?.display_name].filter(Boolean).join(" / ")
+    || pair.id.slice(0, 6);
 
   return (
     <div className="flex items-center gap-2 text-sm py-1 px-2 border rounded">
@@ -177,13 +183,13 @@ function PairItem({ pair, isOwner, color, classCode, classTone, levelById, onEdi
           <TooltipTrigger
             render={
               <Button variant="ghost" size="icon" className="h-6 w-6"
-                aria-label={t("pairEditDialog.ariaEdit")}
+                aria-label={t("pairEditDialog.ariaEdit", { name: pairDisplayName })}
                 onClick={onEdit}>
                 <Pencil className="h-3 w-3" />
               </Button>
             }
           />
-          <TooltipContent>{t("pairEditDialog.tooltipEdit")}</TooltipContent>
+          <TooltipContent>{t("pairEditDialog.tooltipEdit", { name: pairDisplayName })}</TooltipContent>
         </Tooltip>
       )}
       {isOwner && (
@@ -271,6 +277,7 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
             teamPlayers={team.players}
             classes={classes}
             matchCount={matchCountByPair.get(editingPair.id) ?? 0}
+            pairedPlayerIds={pairedIds}
             open={!!editingPairId}
             onOpenChange={(o) => setEditingPairId(o ? editingPairId : null)}
           />

@@ -787,15 +787,16 @@
     "fieldClass": "Class",
     "fieldMembers": "Members",
     "hintSelectTwo": "Pick two players",
-    "lockedNotice": "This pair has played {count} match(es) — only the name can be changed",
+    "lockedNotice": "This pair is already in {count} scheduled match(es) — only the name can be changed",
     "btnSave": "Save",
     "btnCancel": "Cancel",
     "btnDelete": "Delete this pair",
     "confirmDelete": "Delete this pair? Matches it played will be left without players.",
+    "confirmDeleteLocked": "Delete this pair? {count} scheduled match(es) will be left without players and any recorded result becomes unattributable",
     "toastSaved": "Pair saved",
     "toastDeleted": "Pair deleted",
-    "tooltipEdit": "Edit pair",
-    "ariaEdit": "Edit pair"
+    "tooltipEdit": "Edit {name}",
+    "ariaEdit": "Edit pair {name}"
   },
   "playerEditDialog": {
     "title": "Edit player",

@@ -107,7 +107,7 @@ export async function updatePairAction(input: {
   const sb = await createAdminClient();
   const { data: pair } = await sb
     .from("pairs")
-    .select("id, team_id, class_id, player_id_1, player_id_2, teams!inner(tournament_id)")
+    .select("id, team_id, class_id, player_id_1, player_id_2, display_pair_name, teams!inner(tournament_id)")
     .eq("id", input.pairId)
     .single();
   if (!pair) return { error: t("tournament.pairNotFound") };
@@ -132,8 +132,17 @@ export async function updatePairAction(input: {
     if (!isPairRestructurable(count ?? 0)) return { error: t("tournament.pairAlreadyPlayed") };
   }
 
+  // Only fields whose value actually differs from the already-fetched `pair`
+  // row get staged into `update`. `audit_logs` is append-only, and its
+  // description is built from `Object.keys(update)` below — staging a
+  // submitted-but-unchanged field would permanently record a false "changed
+  // X" entry (e.g. a pure rename resubmits the same classId/playerIds and
+  // must not look like a member change in history).
   const update: Record<string, string | null> = {};
-  if (input.name !== undefined) update.display_pair_name = input.name?.trim() || null;
+  if (input.name !== undefined) {
+    const nextName = input.name?.trim() || null;
+    if (nextName !== pair.display_pair_name) update.display_pair_name = nextName;
+  }
 
   if (input.classId !== undefined) {
     if (input.classId) {
@@ -145,7 +154,8 @@ export async function updatePairAction(input: {
         .maybeSingle();
       if (!cls) return { error: t("tournament.classNotFound") };
     }
-    update.class_id = input.classId || null;
+    const nextClassId = input.classId || null;
+    if (nextClassId !== pair.class_id) update.class_id = nextClassId;
   }
 
   if (input.playerIds) {
@@ -171,14 +181,18 @@ export async function updatePairAction(input: {
       );
     if (clash?.length) return { error: t("tournament.playerAlreadyPaired") };
 
-    const p1 = players.find((p) => p.id === input.playerIds![0]);
-    const p2 = players.find((p) => p.id === input.playerIds![1]);
-    update.player_id_1 = input.playerIds[0];
-    update.player_id_2 = input.playerIds[1];
-    update.pair_level = pairLevelString(
-      embeddedReal((p1 as unknown as { levels: unknown })?.levels),
-      embeddedReal((p2 as unknown as { levels: unknown })?.levels),
-    );
+    const membersChanged =
+      input.playerIds[0] !== pair.player_id_1 || input.playerIds[1] !== pair.player_id_2;
+    if (membersChanged) {
+      const p1 = players.find((p) => p.id === input.playerIds![0]);
+      const p2 = players.find((p) => p.id === input.playerIds![1]);
+      update.player_id_1 = input.playerIds[0];
+      update.player_id_2 = input.playerIds[1];
+      update.pair_level = pairLevelString(
+        embeddedReal((p1 as unknown as { levels: unknown })?.levels),
+        embeddedReal((p2 as unknown as { levels: unknown })?.levels),
+      );
+    }
   }
 
   if (Object.keys(update).length === 0) return { ok: true };

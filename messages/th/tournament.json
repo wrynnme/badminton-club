@@ -787,15 +787,16 @@
     "fieldClass": "Class",
     "fieldMembers": "ผู้เล่นในคู่",
     "hintSelectTwo": "เลือกผู้เล่น 2 คน",
-    "lockedNotice": "คู่นี้ลงแข่งไปแล้ว {count} แมตช์ — แก้ได้เฉพาะชื่อคู่",
+    "lockedNotice": "คู่นี้มีตารางแข่งแล้ว {count} แมตช์ — แก้ได้เฉพาะชื่อคู่",
     "btnSave": "บันทึก",
     "btnCancel": "ยกเลิก",
     "btnDelete": "ลบคู่นี้",
     "confirmDelete": "ลบคู่นี้ใช่ไหม? แมตช์ที่คู่นี้ลงจะไม่มีผู้เล่น",
+    "confirmDeleteLocked": "ลบคู่นี้ใช่ไหม? {count} แมตช์ที่จัดไว้จะไม่มีผู้เล่นและผลที่บันทึกไว้จะอ้างอิงไม่ได้",
     "toastSaved": "บันทึกคู่แล้ว",
     "toastDeleted": "ลบคู่แล้ว",
-    "tooltipEdit": "แก้ไขคู่",
-    "ariaEdit": "แก้ไขคู่"
+    "tooltipEdit": "แก้ไข {name}",
+    "ariaEdit": "แก้ไขคู่ {name}"
   },
   "playerEditDialog": {
     "title": "แก้ไขผู้เล่น",
