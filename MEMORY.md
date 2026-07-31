@@ -25,6 +25,11 @@ correct behavior ต้องเป็นคำสั่งที่ทำตา
 
 ## Log
 
+### เขียนโค้ดลงแผน implementation จาก API ที่จำเอา ไม่ได้เปิดไฟล์จริง → subagent ต้องมาแก้ให้ (2026-08-01)
+- **what**: เขียนแผน Phase 1 (bulk roster) แบบใส่โค้ดเต็มทุก task ให้ subagent ลอกไปใช้ แต่ในโค้ดนั้นใช้ `<TooltipTrigger asChild>` ซึ่ง**คอมไพล์ไม่ผ่าน** — repo นี้ใช้ `@base-ui/react/tooltip` ที่ไม่มี prop `asChild` (ของจริงคือ `render={<Button/>}`) และเขียน verification ว่า "Expected: 14 keys" ทั้งที่ JSON ในแผนเดียวกันมี 15 คีย์. subagent จับได้ทั้งสองจุดและแก้ให้ถูก แต่ผมต้องไล่ inject ข้อเท็จจริงที่ถูกเข้า dispatch ของ Task 4-5 เองเพื่อกันพลาดซ้ำ
+- **root cause**: แผนที่ให้ subagent ลอกโค้ดไปตรงๆ = โค้ดในแผนมีสถานะเท่าโค้ดจริง แต่ผมเขียนมันจากความจำเรื่อง shadcn/Radix (`asChild` เป็น pattern ของ Radix) โดยไม่เปิด `src/components/ui/tooltip.tsx` ดูก่อน และไม่ได้นับคีย์ที่ตัวเองเขียน
+- **correct**: ก่อนใส่ snippet ของ component/API ใดลงแผนหรือ dispatch → **เปิดไฟล์ที่ export มันจริงก่อน** (`src/components/ui/<x>.tsx` บอก primitive ที่ใช้) และ grep call site ที่มีอยู่ 1 ที่เป็นตัวอย่าง; ตัวเลขที่ใช้เป็น expected value ของคำสั่ง verify (จำนวนคีย์/เทส/ไฟล์) ต้องนับจากของจริง ห้ามประมาณ
+
 ### gh CLI สลับบัญชีเองนอก session → PR create ล้ม "must be a collaborator" (2026-07-21)
 - **what**: `gh pr create` ล้มด้วย "GraphQL: must be a collaborator" ทั้งที่ push ผ่าน — เพราะ keyring มี 2 บัญชี (wrynnme + dsDf5dNy) และ active ถูกสลับเป็นบัญชีหลังโดยไม่รู้ตัว; git push ไม่กระทบเพราะ remote ใช้ ssh alias `github-wrynnme`
 - **root cause**: gh auth เป็น global state นอก repo — เครื่องนี้มีหลายบัญชี ใครก็สลับได้ ผม retry ก่อน diagnose 1 รอบ
