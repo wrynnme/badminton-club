@@ -169,6 +169,8 @@
     "playerAlreadyPaired": "ผู้เล่นบางคนถูกจับคู่ไว้แล้ว",
     "createPairFailed": "สร้างคู่ไม่สำเร็จ",
     "deletePairFailed": "ลบคู่ไม่สำเร็จ",
+    "pairAlreadyPlayed": "คู่นี้ลงแข่งไปแล้ว — เปลี่ยน class หรือสลับตัวผู้เล่นไม่ได้",
+    "savePairFailed": "บันทึกคู่ไม่สำเร็จ",
     "selectFromSearch": "เลือกผู้ใช้จากผลการค้นหา",
     "userNotFound": "ไม่พบผู้ใช้",
     "cannotAddSelf": "ไม่สามารถเพิ่มตัวเองเป็น co-admin",
