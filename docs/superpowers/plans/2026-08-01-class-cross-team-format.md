@@ -415,6 +415,35 @@ EN:
 
 `pairs_per_group` means nothing for a cross-team class. Hide that form field when the selected format is either cross-team value, and render `hintCrossTeam` in its place. Keep submitting the field's existing value so the column keeps its NOT NULL default — do not send null.
 
+- [ ] **Step 2b: Keep the knockout tab away from classes that have no knockout**
+
+Found during Task 3's review — the plan originally missed this, and without it the whole format is defeated.
+
+`src/components/tournament/class-knockout-stage.tsx:93-97` picks which classes get a knockout tab:
+
+```tsx
+  // Only classes whose format includes a knockout stage
+  const koClasses = useMemo(
+    () => classes.filter((c) => c.format !== "group_only"),
+    [classes],
+  );
+```
+
+That excludes `group_only` but **not** `cross_team_only`, so a cross-team-only class gets a tab. Worse, `KnockoutStage` only adds its group-completion gate `if (format === "group_knockout")`, so for `cross_team_only` the requirements collapse to `pairCount >= 2` and the generate button is live at once — producing a bracket that pits teammates against each other, in the one format whose whole purpose is that they never meet.
+
+Rewrite the filter to name the formats that DO have a knockout, so a future format defaults to "no tab" instead of silently getting one:
+
+```tsx
+  // Only classes whose format includes a knockout stage. Listed positively: a new
+  // format must opt in, rather than inheriting a bracket by not being excluded.
+  const koClasses = useMemo(
+    () => classes.filter((c) => c.format === "group_knockout" || c.format === "knockout_only" || c.format === "cross_team_knockout"),
+    [classes],
+  );
+```
+
+The server-side guard for this is being added separately in `generateKnockoutForClassAction`; this step is the UI half. Both are wanted — the filter keeps the button out of reach, the guard makes the action safe regardless of caller.
+
 - [ ] **Step 3: Label the single group and warn on imbalance**
 
 In `class-group-stage.tsx`, when the class format is cross-team:
