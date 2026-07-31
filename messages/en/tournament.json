@@ -799,5 +799,15 @@
     "toastDeleted": "Pair deleted",
     "tooltipEdit": "Edit pair",
     "ariaEdit": "Edit pair"
+  },
+  "playerEditDialog": {
+    "title": "Edit player",
+    "fieldName": "Name",
+    "fieldLevel": "Level",
+    "btnSave": "Save",
+    "btnCancel": "Cancel",
+    "toastSaved": "Player saved",
+    "tooltipEdit": "Edit {name}",
+    "ariaEdit": "Edit player {name}"
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { CsvImportDialog } from "@/components/tournament/csv-import-dialog";
+import { PlayerEditDialog } from "@/components/tournament/player-edit-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,11 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { addTeamPlayerAction, bulkCheckInTeamAction, createTeamAction, deleteTeamAction, removeTeamPlayerAction, resetAllCheckInsAction, toggleTeamPlayerCheckInAction, updateTeamPlayerAction } from "@/lib/actions/tournaments";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { addTeamPlayerAction, bulkCheckInTeamAction, createTeamAction, deleteTeamAction, removeTeamPlayerAction, resetAllCheckInsAction, toggleTeamPlayerCheckInAction } from "@/lib/actions/tournaments";
 import { fieldErrors } from "@/lib/form-errors";
 import type { Level, TeamWithPlayers } from "@/lib/types";
 import { useForm } from "@tanstack/react-form";
-import { Check, CheckCheck, ChevronDown, ChevronUp, Loader2, Pencil, Plus, RotateCcw, Trash2, UserCheck, UserMinus, X } from "lucide-react";
+import { CheckCheck, ChevronDown, ChevronUp, Loader2, Pencil, Plus, RotateCcw, Trash2, UserCheck, UserMinus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -178,96 +180,61 @@ function AddMemberForm({ teamId, tournamentId, levels, onDone }: { teamId: strin
   );
 }
 
-function PlayerRow({ p, tournamentId, isOwner, levels, startRemove }: {
+function PlayerRow({ p, tournamentId, isOwner, levels, startRemove, onEdit }: {
   p: TeamWithPlayers["players"][number];
   tournamentId: string;
   isOwner: boolean;
   levels: Level[];
   startRemove: (fn: () => Promise<void>) => void;
+  onEdit: () => void;
 }) {
   const t = useTranslations("tournament");
   const levelById = new Map(levels.map((l) => [l.id, l.label]));
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(p.display_name);
-  const [levelId, setLevelId] = useState(p.level_id ?? NONE_SENTINEL);
-  const [editPending, startEdit] = useTransition();
   const [checkPending, startCheck] = useTransition();
   const isCheckedIn = !!p.checked_in_at;
+  const name = p.display_name;
 
   const toggleCheckIn = () => startCheck(async () => {
     const res = await toggleTeamPlayerCheckInAction({ playerId: p.id, tournamentId });
     if (res?.error) toast.error(res.error);
   });
 
-  const save = () => startEdit(async () => {
-    const level_id = levelId && levelId !== NONE_SENTINEL ? levelId : null;
-    const res = await updateTeamPlayerAction(p.id, { display_name: name, level_id }, tournamentId);
-    if (res?.error) { toast.error(res.error); setName(p.display_name); setLevelId(p.level_id ?? NONE_SENTINEL); }
-    else toast.success(t("teamManager.toastPlayerEdited"));
-    setEditing(false);
-  });
-
-  const cancel = () => { setEditing(false); setName(p.display_name); setLevelId(p.level_id ?? NONE_SENTINEL); };
-
   const currentLevelLabel = p.level_id ? levelById.get(p.level_id) : undefined;
 
   return (
     <li className={`flex items-center gap-2 text-sm rounded px-1 py-0.5 ${isCheckedIn ? "bg-green-500/5 border border-green-500/30" : ""}`}>
       {p.role === "captain" && <Badge className="text-xs px-1 py-0 shrink-0">{t("teamManager.badgeCaptain")}</Badge>}
-      {editing ? (
+      <EntityLink entityType="player" entityId={p.id} className="flex-1 truncate">{name}</EntityLink>
+      {currentLevelLabel && <Badge variant="outline" className="text-[10px] px-1 py-0 shrink-0">{currentLevelLabel}</Badge>}
+      {isOwner && (
+        <Button variant={isCheckedIn ? "default" : "outline"} size="sm"
+          className={`h-6 px-2 text-[10px] shrink-0 ${isCheckedIn ? "bg-green-600 hover:bg-green-700 text-white" : ""}`}
+          aria-label={isCheckedIn ? t("teamManager.ariaCancelCheckIn", { name }) : t("teamManager.ariaCheckIn", { name })}
+          disabled={checkPending} onClick={toggleCheckIn}>
+          {checkPending ? <Loader2 className="h-3 w-3 animate-spin" /> : isCheckedIn ? <><UserCheck className="h-3 w-3 mr-1" />{t("teamManager.btnReady")}</> : t("teamManager.btnCheckIn")}
+        </Button>
+      )}
+      {isOwner && (
         <>
-          <Input value={name} onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") cancel(); }}
-            className="h-6 text-xs flex-1 px-1.5 min-w-0" autoFocus />
-          <Select value={levelId} onValueChange={(v) => setLevelId(v ?? NONE_SENTINEL)}>
-            <SelectTrigger className="h-6 text-xs w-28 px-1.5">
-              <SelectValue>
-                {(v: string) => {
-                  if (!v || v === NONE_SENTINEL) return t("teamManager.levelPlaceholder");
-                  return levels.find((l) => l.id === v)?.label ?? t("teamManager.levelPlaceholder");
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NONE_SENTINEL}>{t("teamManager.levelNone")}</SelectItem>
-              {levels.map((l) => (
-                <SelectItem key={l.id} value={l.id}>
-                  {l.label} ({l.real})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" aria-label={t("teamManager.ariaSave")} disabled={editPending} onClick={save}>
-            {editPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" aria-label={t("teamManager.btnCancel")} disabled={editPending} onClick={cancel}><X className="h-3 w-3" /></Button>
-        </>
-      ) : (
-        <>
-          <EntityLink entityType="player" entityId={p.id} className="flex-1 truncate">{name}</EntityLink>
-          {currentLevelLabel && <Badge variant="outline" className="text-[10px] px-1 py-0 shrink-0">{currentLevelLabel}</Badge>}
-          {isOwner && (
-            <Button variant={isCheckedIn ? "default" : "outline"} size="sm"
-              className={`h-6 px-2 text-[10px] shrink-0 ${isCheckedIn ? "bg-green-600 hover:bg-green-700 text-white" : ""}`}
-              aria-label={isCheckedIn ? t("teamManager.ariaCancelCheckIn", { name }) : t("teamManager.ariaCheckIn", { name })}
-              disabled={checkPending} onClick={toggleCheckIn}>
-              {checkPending ? <Loader2 className="h-3 w-3 animate-spin" /> : isCheckedIn ? <><UserCheck className="h-3 w-3 mr-1" />{t("teamManager.btnReady")}</> : t("teamManager.btnCheckIn")}
-            </Button>
-          )}
-          {isOwner && (
-            <>
-              <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label={t("teamManager.ariaEdit")}
-                onClick={() => setEditing(true)}><Pencil className="h-3 w-3" /></Button>
-              <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-destructive hover:text-destructive"
-                aria-label={t("teamManager.ariaRemovePlayer")}
-                onClick={() => startRemove(async () => {
-                  const res = await removeTeamPlayerAction(p.id, tournamentId);
-                  if (res?.error) toast.error(res.error);
-                  else toast.success(t("teamManager.toastPlayerRemoved"));
-                })}><UserMinus className="h-3 w-3" /></Button>
-            </>
-          )}
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0"
+                  aria-label={t("playerEditDialog.ariaEdit", { name })}
+                  onClick={onEdit}>
+                  <Pencil className="h-3 w-3" />
+                </Button>
+              }
+            />
+            <TooltipContent>{t("playerEditDialog.tooltipEdit", { name })}</TooltipContent>
+          </Tooltip>
+          <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-destructive hover:text-destructive"
+            aria-label={t("teamManager.ariaRemovePlayer")}
+            onClick={() => startRemove(async () => {
+              const res = await removeTeamPlayerAction(p.id, tournamentId);
+              if (res?.error) toast.error(res.error);
+              else toast.success(t("teamManager.toastPlayerRemoved"));
+            })}><UserMinus className="h-3 w-3" /></Button>
         </>
       )}
     </li>
@@ -281,8 +248,10 @@ function TeamCard({ team, tournamentId, isOwner, levels }: { team: TeamWithPlaye
   const [delPending, startDel] = useTransition();
   const [removePending, startRemove] = useTransition();
   const [bulkPending, startBulk] = useTransition();
+  const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
   const checkedInCount = team.players.filter((p) => p.checked_in_at).length;
   const allCheckedIn = team.players.length > 0 && checkedInCount === team.players.length;
+  const editingPlayer = team.players.find((p) => p.id === editingPlayerId) ?? null;
 
   const toggleBulk = () => {
     const intendCheckIn = !allCheckedIn;
@@ -347,7 +316,8 @@ function TeamCard({ team, tournamentId, isOwner, levels }: { team: TeamWithPlaye
           ) : (
             <ul className="space-y-1">
               {[...team.players].sort((a, b) => (a.role === "captain" ? -1 : b.role === "captain" ? 1 : 0)).map((p) => (
-                <PlayerRow key={p.id} p={p} tournamentId={tournamentId} isOwner={isOwner} levels={levels} startRemove={startRemove} />
+                <PlayerRow key={p.id} p={p} tournamentId={tournamentId} isOwner={isOwner} levels={levels} startRemove={startRemove}
+                  onEdit={() => setEditingPlayerId(p.id)} />
               ))}
             </ul>
           )}
@@ -366,6 +336,16 @@ function TeamCard({ team, tournamentId, isOwner, levels }: { team: TeamWithPlaye
               tournamentId={tournamentId}
               levels={levels}
               onDone={() => setAddingMember(false)}
+            />
+          )}
+
+          {editingPlayer && (
+            <PlayerEditDialog
+              player={editingPlayer}
+              tournamentId={tournamentId}
+              levels={levels}
+              open={!!editingPlayerId}
+              onOpenChange={(o) => setEditingPlayerId(o ? editingPlayerId : null)}
             />
           )}
         </CardContent>

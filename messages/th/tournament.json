@@ -799,5 +799,15 @@
     "toastDeleted": "ลบคู่แล้ว",
     "tooltipEdit": "แก้ไขคู่",
     "ariaEdit": "แก้ไขคู่"
+  },
+  "playerEditDialog": {
+    "title": "แก้ไขผู้เล่น",
+    "fieldName": "ชื่อ",
+    "fieldLevel": "ระดับฝีมือ",
+    "btnSave": "บันทึก",
+    "btnCancel": "ยกเลิก",
+    "toastSaved": "บันทึกผู้เล่นแล้ว",
+    "tooltipEdit": "แก้ไข {name}",
+    "ariaEdit": "แก้ไขผู้เล่น {name}"
   }
 }
