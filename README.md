@@ -40,9 +40,11 @@ npm run dev
 
 ---
 
-## Supabase MCP (Claude Code)
+## MCP servers (Claude Code)
 
-`.mcp.json` ในrepo กำหนด MCP server ทั้งหมด (supabase · vercel · shadcn) — โปรเจกต์นี้ไม่ใช้ claude.ai connector. ตัว HTTP (supabase/vercel) ต้อง auth ครั้งเดียวต่อเครื่องด้วย `claude mcp login supabase` / `claude mcp login vercel`. อย่าเปิด claude.ai connector ของ Supabase/Vercel ซ้ำ เพราะจะ shadow กันจน MCP ดูเหมือนพัง.
+`.mcp.json` ในrepo กำหนด MCP server ทั้งหมด (supabase · vercel · shadcn · line-bot) — โปรเจกต์นี้ไม่ใช้ claude.ai connector. ตัว HTTP (supabase/vercel) ต้อง auth ครั้งเดียวต่อเครื่องด้วย `claude mcp login supabase` / `claude mcp login vercel`. อย่าเปิด claude.ai connector ของ Supabase/Vercel ซ้ำ เพราะจะ shadow กันจน MCP ดูเหมือนพัง.
+
+`line-bot` (LINE Messaging API, ต้องใช้ **Node ≥ 22**) รันผ่าน `scripts/mcp-line-bot.sh` ซึ่ง**อ่าน**ค่า `LINE_MESSAGING_CHANNEL_ACCESS_TOKEN` (+ `LINE_DESTINATION_USER_ID` ถ้ามี) จาก `.env.local` ตอน spawn โดยไม่ source ไฟล์ — ไม่มี token อยู่ใน `.mcp.json` และตัวแปรอื่นใน `.env.local` ไม่ถูกส่งต่อ. ใครไม่มี `.env.local` server จะไม่ start (เฉพาะตัวนี้ ตัวอื่นทำงานปกติ) พร้อมข้อความบอกสาเหตุ. เครื่องมือ push/broadcast **ส่งถึงผู้ใช้จริง** และ `get_follower_ids` คืน user ID ผู้ติดตามทั้งก้อน (PII) — ใช้ด้วยความระวัง.
 
 ```bash
 npx skills add supabase/agent-skills   # ติดตั้งครั้งเดียวต่อเครื่อง

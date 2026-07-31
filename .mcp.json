@@ -14,6 +14,16 @@
     "vercel": {
       "type": "http",
       "url": "https://mcp.vercel.com"
+    },
+    "line-bot": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "./scripts/mcp-line-bot.sh"
+      ],
+      "env": {
+        "NPM_CONFIG_IGNORE_SCRIPTS": "true"
+      }
     }
   }
 }
