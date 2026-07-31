@@ -120,11 +120,15 @@ export async function updatePairAction(input: {
     input.playerIds !== undefined;
 
   if (wantsRestructure) {
-    const { count } = await sb
+    const { count, error: countErr } = await sb
       .from("matches")
       .select("id", { count: "exact", head: true })
       .eq("tournament_id", tournamentId)
       .or(`pair_a_id.eq.${input.pairId},pair_b_id.eq.${input.pairId}`);
+    if (countErr) {
+      console.error("[updatePairAction]", countErr);
+      return { error: t("tournament.savePairFailed") };
+    }
     if (!isPairRestructurable(count ?? 0)) return { error: t("tournament.pairAlreadyPlayed") };
   }
 
