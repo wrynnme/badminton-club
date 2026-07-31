@@ -211,7 +211,8 @@
     "insufficientAdvancingPairs": "Fewer than 2 pairs advanced from groups",
     "knockoutInsertFailed": "Failed to create knockout bracket",
     "crossTeamNeedsTwoTeams": "Every pair in this class is from the same team — the cross-team format needs at least two teams",
-    "crossTeamMinTwoPairs": "This class needs at least two pairs"
+    "crossTeamMinTwoPairs": "This class needs at least two pairs",
+    "noKnockoutStage": "This class is configured without a knockout stage — change its format first if you want a bracket"
   },
   "match": {
     "alreadyCompleted": "This match already has a score recorded — reset before editing",

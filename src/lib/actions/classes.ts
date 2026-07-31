@@ -873,6 +873,18 @@ export async function generateKnockoutForClassAction(
 
   const format = classRow.format as ClassFormat;
 
+  // Refuse formats with no knockout stage. group_only was previously guarded only
+  // by the UI (class-knockout-stage.tsx filters it out of the tab list) — a direct
+  // call to this action bypassed that and fell into the "seed all pairs directly"
+  // branch below, which has no team-awareness. cross_team_only has the same gap,
+  // except for it the consequence is worse: the format's entire purpose is that
+  // teammates never meet, and that branch would seed a bracket with zero team
+  // filtering, guaranteeing teammate-vs-teammate matches. Guard both server-side
+  // here rather than relying on a UI filter, which is not a guarantee.
+  if (format === "group_only" || format === "cross_team_only") {
+    return { error: t("class.noKnockoutStage") };
+  }
+
   // Load this class's pairs with display names.
   type RawPair = {
     id: string;
@@ -973,14 +985,11 @@ export async function generateKnockoutForClassAction(
       ? buildDoubleBracket(toEntries(seeds, bracketSize))
       : buildBracket(toEntries(seeds, bracketSize));
   } else {
-    // knockout_only (and, pre-existing, group_only if ever called here) — seed all
-    // class pairs directly with no group-standings seeding. cross_team_only has no
-    // knockout stage by design and should never reach this action — the class tab
-    // (Task 4) does not offer a "generate knockout" control for it — but if it were
-    // called directly this branch would seed every pair against every other pair
-    // in the class WITHOUT the cross-team guarantee, i.e. it could pit two
-    // teammates against each other. No new guard added here (pre-existing gap,
-    // same as group_only); flagged in the task report.
+    // knockout_only — the only format that reaches this branch. group_only and
+    // cross_team_only are both refused above (no knockout stage for either); the
+    // cross_team_only refusal specifically prevents this branch from seeding every
+    // pair against every other pair with no team filtering, which would have
+    // guaranteed teammate-vs-teammate matches.
     const seeds: Seed[] = pairs.map(pairSeed);
     const bracketSize = nextPowerOf2(seeds.length);
     allMatches = classRow.has_lower_bracket
