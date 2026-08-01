@@ -17,19 +17,23 @@ import { PairEditDialog } from "@/components/tournament/pair-edit-dialog";
 import { classToneById, type ClassTone } from "@/lib/tournament/class-color";
 import type { Level, Match, TeamWithPlayers, PairWithPlayers, TournamentClass } from "@/lib/types";
 
-function CreatePairForm({ teamId, availablePlayers, classes = [], levelById, onDone }: {
+function CreatePairForm({ teamId, availablePlayers, classes = [], levelById, defaultClassId, onDone }: {
   teamId: string;
   availablePlayers: TeamWithPlayers["players"];
   classes?: TournamentClass[];
   levelById: Map<string, string>;
+  /** Pre-selects the class Select (e.g. the active class filter). */
+  defaultClassId?: string | null;
   onDone: () => void;
 }) {
   const t = useTranslations("tournament");
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState("");
   // When the tournament has classes, a class is required for the new pair.
-  // Pre-select the only class for convenience.
-  const [classId, setClassId] = useState<string>(classes.length === 1 ? classes[0].id : "");
+  // Pre-select the active class filter, or the only class, for convenience.
+  const [classId, setClassId] = useState<string>(
+    defaultClassId ?? (classes.length === 1 ? classes[0].id : ""),
+  );
   const [pending, setPending] = useState(false);
 
   const classRequired = classes.length > 0;
@@ -208,17 +212,22 @@ function PairItem({ pair, isOwner, color, classCode, classTone, levelById, onEdi
   );
 }
 
-export function PairManager({ team, pairs, matches, isOwner, classes = [], levels = [] }: {
+export function PairManager({ team, pairs, matches, isOwner, classes = [], levels = [], filterClassId = null }: {
   team: TeamWithPlayers;
   pairs: PairWithPlayers[];
   matches: Match[];
   isOwner: boolean;
   classes?: TournamentClass[];
   levels?: Level[];
+  /** When set, only pairs of this class render in the list. `pairs` must stay
+   *  the team's FULL pair set — pairedIds/available derive from it, and
+   *  filtering those would re-offer players already paired in other classes. */
+  filterClassId?: string | null;
 }) {
   const t = useTranslations("tournament");
   const [adding, setAdding] = useState(false);
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
+  const visiblePairs = filterClassId ? pairs.filter((p) => p.class_id === filterClassId) : pairs;
   const pairedIds = new Set(pairs.flatMap((p) => [p.player_id_1, p.player_id_2].filter(Boolean) as string[]));
   const available = team.players.filter((p) => !pairedIds.has(p.id));
   const classCodeById = new Map(classes.map((c) => [c.id, c.code]));
@@ -249,7 +258,7 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
           <div className="flex items-center gap-2">
             {team.color && <span className="w-3 h-3 rounded-full" style={{ backgroundColor: team.color }} />}
             <CardTitle className="text-sm">{team.name}</CardTitle>
-            <Badge variant="outline" className="text-xs">{t("pairManager.pairsCount", { pairs: pairs.length, available: available.length })}</Badge>
+            <Badge variant="outline" className="text-xs">{t("pairManager.pairsCount", { pairs: visiblePairs.length, available: available.length })}</Badge>
           </div>
           {isOwner && !adding && available.length >= 2 && (
             <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAdding(true)}>
@@ -259,17 +268,17 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
         </div>
       </CardHeader>
       <CardContent className="space-y-2">
-        {pairs.length === 0 ? (
+        {visiblePairs.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">{t("pairManager.noPairs")}</p>
         ) : (
           <div className="space-y-1">
-            {pairs.map((p) => (
+            {visiblePairs.map((p) => (
               <PairItem key={p.id} pair={p} isOwner={isOwner} color={team.color} classCode={p.class_id ? classCodeById.get(p.class_id) : undefined} classTone={classes.length > 0 ? toneForPair(p.class_id) : undefined} levelById={levelById} onEdit={() => setEditingPairId(p.id)} />
             ))}
           </div>
         )}
         {adding && (
-          <CreatePairForm teamId={team.id} availablePlayers={available} classes={classes} levelById={levelById} onDone={() => setAdding(false)} />
+          <CreatePairForm teamId={team.id} availablePlayers={available} classes={classes} levelById={levelById} defaultClassId={filterClassId} onDone={() => setAdding(false)} />
         )}
         {editingPair && (
           <PairEditDialog

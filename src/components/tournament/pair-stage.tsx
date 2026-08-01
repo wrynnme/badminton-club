@@ -230,6 +230,7 @@ export function PairStage({
                 isOwner={isOwner}
                 classes={classes}
                 levels={levels}
+                filterClassId={classFilter === "all" ? null : classFilter}
               />
             ))}
           </div>
