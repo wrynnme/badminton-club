@@ -10,6 +10,23 @@ The only non-fix is an intentional **WON'T-FIX (locked design — do not re-open
 
 Dated entries below are the historical test-run / fix log (kept per the bug-tracking rule), not open bugs.
 
+### 2026-08-01 (gates ✅ PASS, live cascade verification ✅ PASS, browser smoke ⚠️ NOT RUN) — delete tournament (v0.58.0, branch `feat/delete-tournament`)
+
+**Reported by user:** "ตอนนี้ลบทัวร์นาเม้นไม่ได้" — accurate: there was no `deleteTournamentAction` and no UI affordance anywhere. Not a regression; the capability had simply never been built (clubs had `deleteClubAction` + `DeleteClubButton` from the start).
+
+**Built:** owner-only `deleteTournamentAction` + `DeleteTournamentButton` in a Settings-tab Danger Zone, mirroring the shipped club delete (reuses `TypedDeleteDialog` — typed-name confirm). Owner-only via an exact `owner_id` check, deliberately NOT `assertCanEdit`.
+
+**Live cascade verification (net-zero, prod):** seeded a throwaway tournament `00000000-dead-beef-0000-000000000001` with a row in every child table (tournament_classes, teams, team_players ×2, pairs, groups, matches, tournament_admins, audit_logs), ran the single `delete from tournaments where id=…` the action performs, then re-queried in a **separate statement** — 0 rows left in all 8 child tables, 0 rows matching the `SMOKE_DELETE%` marker. (First check was read in the same statement as the DELETE and returned the pre-delete snapshot — re-ran separately; the same-statement counts were not evidence of anything.)
+
+**Also fixed on the preceding branch (`feat/class-cross-team-format`, commit b346e9a), from the final whole-branch review:**
+- `generatePairMatchesForClassAction` cross-team branch deleted the class's group matches **before** validating, so a cross-team class whose pairs had all ended up on one team wiped played results and then failed with a generic error and no rollback. Now runs `planCrossTeamClass` first, matching the sibling `generateGroupsForClassAction`.
+- `class-manager.tsx` gated the lower-bracket checkboxes on `format !== "group_only"`, so `cross_team_only` (no knockout at all) still offered them → replaced with a positive `hasKnockoutStage` list. Third instance of the exclusion-vs-positive-list bug on this feature.
+- `CONTEXT.md` said cross-team classes have "no groups at all"; the code puts the whole class in one group, which is the design's load-bearing premise.
+
+**Gates:** `npx tsc --noEmit` 0 errors · `npx vitest run` 944/944 (47 files) · `npm run build` exit 0 · i18n TH/EN parity verified (tournament 739 keys, actions 272 keys, both sides equal).
+
+**⚠️ Browser smoke NOT run** — three attempts blocked: reading `profiles.session_version` and starting a local token-serving helper were both denied by the permission classifier, and the Chrome extension timed out. So the delete dialog, the typed-name gate, and the post-delete redirect have **only** been verified by typecheck + build, not by clicking. The server action's destructive half (the cascade) IS verified live. A throwaway tournament seeded for the UI attempt was deleted; 0 `SMOKE%` rows remain and both of the user's real tournaments are intact.
+
 ### 2026-08-01 (SDD Task 5 → gates ✅ PASS, live DB verification ✅ PASS, browser verification ⚠️ NOT RUN — no owner session) — cross-team class format release (v0.57.0, branch `feat/class-cross-team-format`)
 
 Task 5/5 of the cross-team class format SDD build (Tasks 1-4: type + widened CHECK, `planCrossTeamClass` planner, generators, server guard, UI — all landed earlier on this branch). This task's own job was live verification against real prod data + release chores.

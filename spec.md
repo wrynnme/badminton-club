@@ -697,6 +697,7 @@ Design ล็อกจาก grilling 2026-07-07 — **priority ladder (strict)*
 - migration: `add_tournaments_settings`
 - **Schema** (`src/lib/tournament/settings.ts`): zod `TournamentSettingsSchema`, `parseSettings(raw)`, `DEFAULT_SETTINGS`, `getTournamentSettings(tournamentId)` helper (fetches + parses; returns DEFAULT_SETTINGS on miss)
 - **Types**: `Tournament.settings: Record<string, unknown>` (validated at parse boundary, not on the type)
+- **Delete tournament (owner-only)**: `deleteTournamentAction(tournamentId)` (`tournaments.ts`) — exact `owner_id` check (NOT `assertCanEdit` — co-admins cannot delete), reads `share_token` **before** the delete so `/t/[token]` can still be revalidated after, then `delete().eq("id")`. All 8 child tables cascade (teams → team_players/pairs/group_teams, groups, matches, tournament_classes, tournament_admins, audit_logs — verified live net-zero 2026-08-01), redirect `/tournaments`. `delete-tournament-button.tsx` = type-the-tournament-name-to-confirm Dialog reusing `TypedDeleteDialog`, rendered in the Settings tab "เขตอันตราย" section (owner-only). Mirrors `deleteClubAction` / `DeleteClubButton`.
 - **Server action**: `updateTournamentSettingsAction(tournamentId, patch)` (`tournaments.ts`) — owner-only; deep-merges `line_notify`, `safeParse` via `TournamentSettingsSchema`, audit log `settings_updated` with diff keys, revalidates owner + share + TV paths
 
 ### Wired flags (11)
