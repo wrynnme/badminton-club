@@ -122,10 +122,24 @@ export default async function TournamentDetailPage({
 
   const settings = parseSettings(t.settings);
   // Competition mode (match_unit=pair) gates group/knockout tabs on whether ANY
-  // class uses that stage — pairs are grouped per-class, not by division.
+  // class uses that stage — pairs are grouped per-class, not by division. Both
+  // lists are positive (formats that qualify), the same way Step 2b's koClasses
+  // filter in ClassKnockoutStage reads — a future ClassFormat value defaults to
+  // "no tab" instead of silently inheriting one by not being excluded.
+  // Cross-team classes collapse to one group holding the whole class (see
+  // generateGroupsForClassAction), so cross_team_only/cross_team_knockout both
+  // have a group stage; only cross_team_knockout also has a knockout stage.
   const isCompetition = t.mode === "competition";
-  const anyClassHasGroup = classes.some((c) => c.format === "group_only" || c.format === "group_knockout");
-  const anyClassHasKnockout = classes.some((c) => c.format === "group_knockout" || c.format === "knockout_only");
+  const anyClassHasGroup = classes.some(
+    (c) =>
+      c.format === "group_only" ||
+      c.format === "group_knockout" ||
+      c.format === "cross_team_only" ||
+      c.format === "cross_team_knockout",
+  );
+  const anyClassHasKnockout = classes.some(
+    (c) => c.format === "group_knockout" || c.format === "knockout_only" || c.format === "cross_team_knockout",
+  );
   const showGroups = isCompetition
     ? anyClassHasGroup
     : t.match_unit === "team" && (t.format === "group_only" || t.format === "group_knockout");
