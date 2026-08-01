@@ -1,5 +1,7 @@
+"use client";
+
 import { Clock, MapPin, ListOrdered } from "lucide-react";
-import { getTranslations, getLocale } from "next-intl/server";
+import { useTranslations, useLocale } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { gameWinner, sumGameScores } from "@/lib/tournament/scoring";
@@ -95,7 +97,7 @@ function CompetitorBlock({
  * defaults false → division badge stays a plain outline like the court page;
  * the schedule view opts into tone colors.
  */
-export async function ScheduleMatchCard({
+export function ScheduleMatchCard({
   match,
   competitorById,
   unit,
@@ -114,8 +116,8 @@ export async function ScheduleMatchCard({
   scheduledAt?: string | null;
   coloredDivision?: boolean;
 }) {
-  const t = await getTranslations("tournament");
-  const locale = await getLocale();
+  const t = useTranslations("tournament");
+  const locale = useLocale();
 
   const aId = unit === "team" ? match.team_a_id : match.pair_a_id;
   const bId = unit === "team" ? match.team_b_id : match.pair_b_id;
@@ -155,7 +157,7 @@ export async function ScheduleMatchCard({
           </span>
           <div className="flex items-center gap-2 text-muted-foreground font-mono">
             {elapsed && (
-              <span className="text-success font-semibold">{elapsed}</span>
+              <span className="text-success font-semibold" suppressHydrationWarning>{elapsed}</span>
             )}
             <span>#{match.match_number}</span>
           </div>

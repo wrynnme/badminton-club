@@ -22,6 +22,18 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.60.1",
+    date: "2026-08-01",
+    groups: [
+      {
+        type: "fixed",
+        items: [
+          "แก้ตารางอันดับ (และการ์ดแมตช์ในหน้าตารางแข่งรายคู่) เรนเดอร์ไม่ขึ้น/ขึ้น error ในแท็บกลุ่มและแท็บคะแนน",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.60.0",
     date: "2026-08-01",
     groups: [

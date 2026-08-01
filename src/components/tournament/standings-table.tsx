@@ -1,5 +1,7 @@
+"use client";
+
 import { Trophy, CalendarClock } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { computeStandings } from "@/lib/tournament/scoring";
 import { EntityLink } from "@/components/tournament/stats/entity-link";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -9,8 +11,8 @@ import { PairScheduleLink } from "@/components/tournament/pair-schedule-link";
 import type { Match } from "@/lib/types";
 import type { Competitor } from "@/lib/tournament/competitor";
 
-export async function StandingsSortKeyNote() {
-  const t = await getTranslations("tournament");
+export function StandingsSortKeyNote() {
+  const t = useTranslations("tournament");
   return (
     <p className="mt-1.5 text-[10px] text-muted-foreground">
       {t("standingsTable.sortKeyNote")}
@@ -18,7 +20,7 @@ export async function StandingsSortKeyNote() {
   );
 }
 
-export async function StandingsTable({
+export function StandingsTable({
   matches,
   competitors,
   unit,
@@ -27,7 +29,7 @@ export async function StandingsTable({
   competitors: Competitor[];
   unit: "team" | "pair";
 }) {
-  const t = await getTranslations("tournament");
+  const t = useTranslations("tournament");
   const rows = computeStandings(matches, unit, competitors.map((c) => c.id));
   const compById = new Map(competitors.map((c) => [c.id, c]));
 
