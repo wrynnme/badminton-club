@@ -19,6 +19,7 @@ import {
 import { classToneById } from "@/lib/tournament/class-color";
 import { buildCompetitorMap } from "@/lib/tournament/competitor";
 import type { Competitor } from "@/lib/tournament/competitor";
+import { planCrossTeamClass } from "@/lib/tournament/cross-team-grouping";
 import type {
   GroupWithTeams,
   PairWithPlayers,
@@ -26,6 +27,10 @@ import type {
   TournamentClass,
   MatchFormat,
 } from "@/lib/types";
+
+function isCrossTeamFormat(format: TournamentClass["format"]) {
+  return format === "cross_team_only" || format === "cross_team_knockout";
+}
 
 // One group's card — pair competitors are derived from the group's own matches
 // (pair-groups have no `group_teams` rows; standings come from `matches`).
@@ -131,6 +136,8 @@ function PairGroupCard({
 function ClassGroupPanel({
   cls,
   groups,
+  pairs,
+  teams,
   competitorMap,
   tournamentId,
   isOwner,
@@ -139,6 +146,8 @@ function ClassGroupPanel({
 }: {
   cls: TournamentClass;
   groups: GroupWithTeams[];
+  pairs: PairWithPlayers[];
+  teams: Team[];
   competitorMap: Map<string, Competitor>;
   tournamentId: string;
   isOwner: boolean;
@@ -159,6 +168,24 @@ function ClassGroupPanel({
     (s, g) => s + g.matches.filter((m) => m.status === "completed").length,
     0,
   );
+
+  // Cross-team classes collapse to a single group (see generateGroupsForClassAction);
+  // when the teams behind it entered uneven pair counts, pairs from the smaller
+  // team play more matches, so league points aren't directly comparable. Warn
+  // with the real per-team numbers rather than leaving the skew silent.
+  const isCrossTeam = isCrossTeamFormat(cls.format);
+  const classPairs = useMemo(
+    () => pairs.filter((p) => p.class_id === cls.id),
+    [pairs, cls.id],
+  );
+  const crossTeamPlan = useMemo(
+    () =>
+      isCrossTeam
+        ? planCrossTeamClass(classPairs.map((p) => ({ pairId: p.id, teamId: p.team_id })))
+        : null,
+    [isCrossTeam, classPairs],
+  );
+  const teamNameById = useMemo(() => new Map(teams.map((tm) => [tm.id, tm.name])), [teams]);
 
   return (
     <div className="space-y-4">
@@ -220,6 +247,26 @@ function ClassGroupPanel({
         <p className="text-xs text-muted-foreground">
           {t("classGroupStage.warnReshuffle")}
         </p>
+      )}
+
+      {hasGroups && crossTeamPlan?.ok && (
+        crossTeamPlan.balanced ? (
+          <p className="text-xs text-muted-foreground">
+            {t("classGroupStage.crossTeamMatchSummary", {
+              matches: crossTeamPlan.matchCount,
+              perPair: crossTeamPlan.perTeamMatchCount[0]?.matchesPerPair ?? 0,
+            })}
+          </p>
+        ) : (
+          <p className="text-xs text-amber-600 dark:text-amber-400">
+            {t("classGroupStage.crossTeamUnbalanced", {
+              detail: crossTeamPlan.perTeamMatchCount
+                .map(({ teamId, matchesPerPair }) =>
+                  `${teamNameById.get(teamId) ?? teamId.slice(0, 6)} ${matchesPerPair}`)
+                .join(" · "),
+            })}
+          </p>
+        )
       )}
 
       {hasGroups ? (
@@ -305,6 +352,8 @@ export function ClassGroupStage({
           <ClassGroupPanel
             cls={c}
             groups={groups}
+            pairs={pairs}
+            teams={teams}
             competitorMap={competitorMap}
             tournamentId={tournamentId}
             isOwner={isOwner}

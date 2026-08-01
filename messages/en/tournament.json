@@ -631,7 +631,10 @@
     "tooltipAddClass": "Add a new event class to this tournament",
     "formatGroupOnly": "Group stage",
     "formatGroupKnockout": "Group + Knockout",
-    "formatKnockoutOnly": "Knockout only"
+    "formatKnockoutOnly": "Knockout only",
+    "formatCrossTeamOnly": "Every pair vs every other team",
+    "formatCrossTeamKnockout": "Every pair vs every other team + knockout",
+    "hintCrossTeam": "Every pair meets every pair from the other teams in this class and never a teammate — no groups needed"
   },
   "classGroupStage": {
     "sectionTitle": "Group stage",
@@ -648,7 +651,9 @@
     "emptyPublic": "No groups yet",
     "viewTable": "Table",
     "matchCount": "Matches ({count})",
-    "emptyNoClassGroups": "No classes with a group stage yet — add a class in the Settings tab"
+    "emptyNoClassGroups": "No classes with a group stage yet — add a class in the Settings tab",
+    "crossTeamUnbalanced": "Teams entered different numbers of pairs — pairs from the smaller team play more matches ({detail}), so league points are not directly comparable",
+    "crossTeamMatchSummary": "{matches} matches · {perPair} per pair"
   },
   "pairManager": {
     "errorSelectTwo": "Select 2 players",

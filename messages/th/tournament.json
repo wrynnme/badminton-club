@@ -631,7 +631,10 @@
     "tooltipAddClass": "เพิ่ม event class ใหม่ให้ tournament นี้",
     "formatGroupOnly": "แบ่งกลุ่ม",
     "formatGroupKnockout": "แบ่งกลุ่ม + น็อคเอ้า",
-    "formatKnockoutOnly": "น็อคเอ้า"
+    "formatKnockoutOnly": "น็อคเอ้า",
+    "formatCrossTeamOnly": "เจอทุกคู่ต่างทีม",
+    "formatCrossTeamKnockout": "เจอทุกคู่ต่างทีม + น็อคเอ้า",
+    "hintCrossTeam": "ทุกคู่จะเจอทุกคู่ของทีมอื่นในรุ่นนี้ ไม่เจอเพื่อนร่วมทีม — ไม่ต้องแบ่งกลุ่ม"
   },
   "classGroupStage": {
     "sectionTitle": "รอบแบ่งกลุ่ม",
@@ -648,7 +651,9 @@
     "emptyPublic": "ยังไม่มีการแบ่งกลุ่ม",
     "viewTable": "ตาราง",
     "matchCount": "แมตช์ ({count})",
-    "emptyNoClassGroups": "ยังไม่มี class ที่มีรอบแบ่งกลุ่ม — เพิ่ม class ในแท็บ \"ตั้งค่า\""
+    "emptyNoClassGroups": "ยังไม่มี class ที่มีรอบแบ่งกลุ่ม — เพิ่ม class ในแท็บ \"ตั้งค่า\"",
+    "crossTeamUnbalanced": "ทีมส่งคู่ไม่เท่ากัน — คู่จากทีมที่ส่งน้อยจะได้แข่งมากกว่า ({detail}) แต้มสะสมจึงเทียบกันตรงๆ ไม่ได้",
+    "crossTeamMatchSummary": "{matches} แมตช์ · คู่ละ {perPair} แมตช์"
   },
   "pairManager": {
     "errorSelectTwo": "เลือก 2 คน",
