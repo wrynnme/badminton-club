@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { User, Users, Trophy, Settings, LogOut, ChevronDown, Sparkles } from "lucide-react";
+import { User, Settings, LogOut, ChevronDown, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,10 +32,10 @@ export function UserMenu({
 }) {
   const t = useTranslations("nav");
 
+  // "รอบตีของฉัน" + "ทัวร์ของฉัน" moved into page context (bottom of /clubs,
+  // "ของฉัน" button on /tournaments) in the Step 5 nav restructure.
   const items = [
     { href: "/profile", label: t("profile"), icon: User },
-    { href: "/clubs/mine", label: t("myClubs"), icon: Users },
-    { href: "/tournaments/mine", label: t("myTournaments"), icon: Trophy },
     { href: "/settings", label: t("settings"), icon: Settings },
     { href: "/whats-new", label: t("whatsNew"), icon: Sparkles },
   ];

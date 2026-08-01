@@ -361,8 +361,8 @@ export async function renameClubCourtAction(
 
 /**
  * "ปิดรอบ" (grilled 2026-07-16) — DISPLAY-ONLY done flag on a session. Closing
- * hides it from /clubs (hero + "รอบตีของฉัน"); /clubs/mine and the series home
- * keep full history with a "จบแล้ว" badge. Editing stays open and
+ * hides it from /clubs (hero + "รอบตีของฉัน") and moves it to /clubs/mine (the
+ * history page); the series home keeps it with a "จบแล้ว" badge. Editing stays open and
  * `active_session_id` is untouched (the pointer moves when the next round
  * opens). Reversible via reopenClubSessionAction. Rounds whose play_date has
  * passed are done automatically in display code — no cron writes this column.
