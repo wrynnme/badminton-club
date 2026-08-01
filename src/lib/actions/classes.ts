@@ -746,6 +746,13 @@ export async function generatePairMatchesForClassAction(
   // per-group algorithm to re-run, unlike balancedTeamGroupAssignment below.
   let groupPairArrays: string[][];
   if (isCrossTeam) {
+    // Validate BEFORE the destructive match delete below. A cross-team class
+    // whose pairs all ended up on one team (e.g. the other team's pairs were
+    // deleted) still yields one group here, so without this check we would wipe
+    // the played matches and only then discover generateAllPairMatches returns
+    // nothing — with no way back. Mirrors generateGroupsForClassAction's guard.
+    const plan = planCrossTeamClass(pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })));
+    if (!plan.ok) return { error: translateCrossTeamPlanError(t, plan.error) };
     groupPairArrays = [pairs.map((p) => p.id)];
   } else {
     const groupingResult = balancedTeamGroupAssignment(

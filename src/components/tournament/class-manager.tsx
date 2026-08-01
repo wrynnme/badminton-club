@@ -190,6 +190,11 @@ function ClassFormDialog({
   const format = useStore(form.store, (s) => s.values.format);
   const hasLowerBracket = useStore(form.store, (s) => s.values.has_lower_bracket);
   const isCrossTeam = format === "cross_team_only" || format === "cross_team_knockout";
+  // Positive list, not `!== "group_only"` — the lower-bracket options only mean
+  // something for a format that actually has a knockout stage, and an exclusion
+  // silently opts every future format in.
+  const hasKnockoutStage =
+    format === "group_knockout" || format === "knockout_only" || format === "cross_team_knockout";
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
@@ -351,7 +356,7 @@ function ClassFormDialog({
             )}
 
             {/* has_lower_bracket */}
-            {format !== "group_only" && (
+            {hasKnockoutStage && (
               <form.Field name="has_lower_bracket">
                 {(field) => (
                   <Field>
@@ -371,7 +376,7 @@ function ClassFormDialog({
             )}
 
             {/* allow_drop_to_lower — only meaningful when has_lower_bracket is on */}
-            {format !== "group_only" && hasLowerBracket && (
+            {hasKnockoutStage && hasLowerBracket && (
               <form.Field name="allow_drop_to_lower">
                 {(field) => (
                   <Field>

@@ -239,9 +239,9 @@ format.
   caps a group at *(number of teams)* pairs — not a preference, and the reason
   `balancedTeamGroupAssignment` refuses a class where any team sent more pairs than
   there are groups.
-- **Cross-team round robin (เจอทุกคู่ต่างทีม)** — the format added 2026-08-01: no
-  groups at all; every pair meets **every pair from every other team** in its class,
-  and never a teammate. With two teams of five that is 25 matches and five per pair;
+- **Cross-team round robin (เจอทุกคู่ต่างทีม)** — the format added 2026-08-01: the
+  whole class sits in a *single* group rather than being split, and every pair meets
+  **every pair from every other team** in its class, never a teammate. With two teams of five that is 25 matches and five per pair;
   with three teams of five, 75 and ten. Standings rank the whole class, which is
   meaningful here precisely because every pair met the same opponents — unlike
   cross-group ranking, which the code refuses for the opposite reason.
