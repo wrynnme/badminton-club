@@ -10,6 +10,10 @@ The only non-fix is an intentional **WON'T-FIX (locked design — do not re-open
 
 Dated entries below are the historical test-run / fix log (kept per the bug-tracking rule), not open bugs.
 
+### 2026-08-01 (fixed → v0.58.1) — class filter on the pair tab didn't filter the pair list
+
+**Reported by user (2026-08-01, "มันไม่ fillter"):** selecting a class on the แท็บคู่ filter still showed every class's pairs inside each team card. Root cause: `pair-stage.tsx` used the filter only to pick `visibleTeams`; the card itself got `pairsByTeam.get(t.id)` unfiltered. Fix: new `filterClassId` prop on `PairManager` filters only the rendered list + count badge, while the `pairs` prop deliberately stays the team's full set (`pairedIds`/`available` derive from it — filtering those would let players already paired in another class be selected again). Add-pair form now pre-selects the filtered class. Gates: tsc 0 · vitest 944/944. Browser smoke not run (same session limitation as the entry below).
+
 ### 2026-08-01 (gates ✅ PASS, live cascade verification ✅ PASS, browser smoke ⚠️ NOT RUN) — delete tournament (v0.58.0, branch `feat/delete-tournament`)
 
 **Reported by user:** "ตอนนี้ลบทัวร์นาเม้นไม่ได้" — accurate: there was no `deleteTournamentAction` and no UI affordance anywhere. Not a regression; the capability had simply never been built (clubs had `deleteClubAction` + `DeleteClubButton` from the start).
