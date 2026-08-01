@@ -22,6 +22,18 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.59.0",
+    date: "2026-08-01",
+    groups: [
+      {
+        type: "improved",
+        items: [
+          "แท็บคู่: รายชื่อนักกีฬาในฟอร์มเพิ่มคู่และหน้าต่างแก้ไขคู่ เรียงตามประเภทมือ (มือเบาขึ้นก่อน ไม่ระบุมืออยู่ท้าย หัวหน้าทีมขึ้นก่อนในมือเดียวกัน)",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.58.1",
     date: "2026-08-01",
     groups: [
