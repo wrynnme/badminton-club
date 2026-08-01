@@ -181,7 +181,8 @@
     "loadCoAdminsFailed": "Failed to load co-admins",
     "searchFailed": "Search failed",
     "loadAuditLogsFailed": "Failed to load audit log",
-    "profileSaveFailed": "Failed to save"
+    "profileSaveFailed": "Failed to save",
+    "deleteTournamentFailed": "Could not delete the tournament"
   },
   "class": {
     "noPermission": "Permission denied",

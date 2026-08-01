@@ -181,7 +181,8 @@
     "loadCoAdminsFailed": "โหลดรายชื่อผู้ช่วยดูแลไม่สำเร็จ",
     "searchFailed": "ค้นหาไม่สำเร็จ",
     "loadAuditLogsFailed": "โหลดประวัติการแก้ไขไม่สำเร็จ",
-    "profileSaveFailed": "บันทึกไม่สำเร็จ"
+    "profileSaveFailed": "บันทึกไม่สำเร็จ",
+    "deleteTournamentFailed": "ลบทัวร์นาเมนต์ไม่สำเร็จ"
   },
   "class": {
     "noPermission": "ไม่มีสิทธิ์",

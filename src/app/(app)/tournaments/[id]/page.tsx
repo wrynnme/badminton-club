@@ -27,6 +27,7 @@ import { ClassManager } from "@/components/tournament/class-manager";
 import { buildCompetitorMap } from "@/lib/tournament/competitor";
 import { EditTournamentForm } from "@/components/tournament/edit-tournament-form";
 import { SettingsManager } from "@/components/tournament/settings-manager";
+import { DeleteTournamentButton } from "@/components/tournament/delete-tournament-button";
 import { getTranslations, getLocale } from "next-intl/server";
 import type { Tournament, TeamWithPlayers, GroupWithTeams, Team, PairWithPlayers, Match, TournamentClass, MatchFormat, Level } from "@/lib/types";
 import type { TournamentAdmin } from "@/lib/actions/admins";
@@ -361,6 +362,13 @@ export default async function TournamentDetailPage({
                 <CoAdminControls tournamentId={t.id} initialAdmins={coAdmins} />
               )}
               {canEdit && <AuditLogPanel tournamentId={t.id} />}
+              {isOwner && (
+                <div className="border-t border-destructive/30 pt-4 mt-2 space-y-3">
+                  <h2 className="font-semibold text-destructive">{tl("page.dangerZoneHeading")}</h2>
+                  <p className="text-sm text-muted-foreground">{tl("page.dangerZoneDesc")}</p>
+                  <DeleteTournamentButton tournamentId={t.id} tournamentName={t.name} />
+                </div>
+              )}
             </div>
           }
         />

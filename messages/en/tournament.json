@@ -783,7 +783,9 @@
     "tvViewBracketLabel": "View bracket",
     "tvPublicBracketEmpty": "No knockout bracket yet",
     "tvPublicBracketExitLabel": "Exit",
-    "pairPageBack": "Back"
+    "pairPageBack": "Back",
+    "dangerZoneHeading": "Danger zone",
+    "dangerZoneDesc": "Permanently delete this tournament including all teams, players, pairs, and matches — cannot be undone"
   },
   "pairEditDialog": {
     "title": "Edit pair",
@@ -812,5 +814,20 @@
     "toastSaved": "Player saved",
     "tooltipEdit": "Edit {name}",
     "ariaEdit": "Edit player {name}"
+  },
+  "deleteTournament": {
+    "triggerButton": "Delete tournament",
+    "dialogTitle": "Delete tournament \"{name}\"?",
+    "dialogDescription": "This will permanently:",
+    "bullet1Pre": "Delete all ",
+    "bullet1": "teams / players / pairs / groups / matches / classes",
+    "bullet1Post": " in this tournament",
+    "bullet2": "Remove all co-admins and the audit history",
+    "bullet3": "Break the public share link immediately",
+    "permanent": "Permanent — cannot be undone",
+    "confirmLabel": "Type the tournament name \"{name}\" to confirm",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "confirm": "Permanently delete tournament"
   }
 }

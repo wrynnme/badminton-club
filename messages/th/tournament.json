@@ -783,7 +783,9 @@
     "tvViewBracketLabel": "ดูสาย",
     "tvPublicBracketEmpty": "ยังไม่มีสายน็อคเอ้า",
     "tvPublicBracketExitLabel": "ออก",
-    "pairPageBack": "กลับ"
+    "pairPageBack": "กลับ",
+    "dangerZoneHeading": "เขตอันตราย",
+    "dangerZoneDesc": "ลบทัวร์นาเมนต์นี้ถาวร พร้อมทีม ผู้เล่น คู่ และแมตช์ทั้งหมด — กู้คืนไม่ได้"
   },
   "pairEditDialog": {
     "title": "แก้ไขคู่",
@@ -812,5 +814,20 @@
     "toastSaved": "บันทึกผู้เล่นแล้ว",
     "tooltipEdit": "แก้ไข {name}",
     "ariaEdit": "แก้ไขผู้เล่น {name}"
+  },
+  "deleteTournament": {
+    "triggerButton": "ลบทัวร์นาเมนต์",
+    "dialogTitle": "ลบทัวร์นาเมนต์ \"{name}\"?",
+    "dialogDescription": "การลบจะมีผลดังนี้:",
+    "bullet1Pre": "ลบ",
+    "bullet1": "ทีม / ผู้เล่น / คู่ / กลุ่ม / แมตช์ / รุ่นแข่ง ทั้งหมด",
+    "bullet1Post": "ของทัวร์นาเมนต์นี้",
+    "bullet2": "ผู้ช่วยดูแล (co-admin) และประวัติการแก้ไขจะถูกลบไปด้วย",
+    "bullet3": "ลิงก์แชร์สาธารณะจะใช้ไม่ได้ทันที",
+    "permanent": "ลบถาวร — กู้คืนไม่ได้",
+    "confirmLabel": "พิมพ์ชื่อทัวร์นาเมนต์ \"{name}\" เพื่อยืนยัน",
+    "cancel": "ยกเลิก",
+    "deleting": "กำลังลบ…",
+    "confirm": "ลบทัวร์นาเมนต์ถาวร"
   }
 }
