@@ -56,7 +56,7 @@ import {
   type ClassInput,
 } from "@/lib/actions/classes";
 import { fieldErrors } from "@/lib/form-errors";
-import type { TournamentClass, TournamentFormat, MatchFormat } from "@/lib/types";
+import type { TournamentClass, ClassFormat, MatchFormat } from "@/lib/types";
 
 // ─── props ──────────────────────────────────────────────────────────────────
 
@@ -66,6 +66,20 @@ type Props = {
   isOwner: boolean;
 };
 
+// FORMAT_LABEL used to be duplicated verbatim in ClassFormDialog and ClassManager
+// (two components, two `const t = useTranslations(...)`) — a classic spot to update
+// one and forget the other. Collapsed into this single function both call; `t` is
+// threaded in as a parameter since it's only available inside a component.
+function classFormatLabels(t: ReturnType<typeof useTranslations>): Record<ClassFormat, string> {
+  return {
+    group_only: t("classManager.formatGroupOnly"),
+    group_knockout: t("classManager.formatGroupKnockout"),
+    knockout_only: t("classManager.formatKnockoutOnly"),
+    cross_team_only: t("classManager.formatCrossTeamOnly"),
+    cross_team_knockout: t("classManager.formatCrossTeamKnockout"),
+  };
+}
+
 // ─── add / edit dialog ───────────────────────────────────────────────────────
 
 type ClassFormValues = {
@@ -73,7 +87,7 @@ type ClassFormValues = {
   name: string;
   pair_capacity: number | null;
   pairs_per_group: number;
-  format: TournamentFormat;
+  format: ClassFormat;
   advance_count: number;
   has_lower_bracket: boolean;
   allow_drop_to_lower: boolean;
@@ -113,19 +127,20 @@ function ClassFormDialog({
     name: z.string().min(1, t("classManager.errorNameRequired")),
     pair_capacity: z.number().int().positive(t("classManager.errorCapacityPositive")).nullable(),
     pairs_per_group: z.number().int().min(1, t("classManager.errorMinOne")),
-    format: z.enum(["group_only", "group_knockout", "knockout_only"]),
+    format: z.enum([
+      "group_only",
+      "group_knockout",
+      "knockout_only",
+      "cross_team_only",
+      "cross_team_knockout",
+    ]),
     advance_count: z.number().int().min(1, t("classManager.errorMinOne")),
     has_lower_bracket: z.boolean(),
     allow_drop_to_lower: z.boolean(),
     match_format: z.enum(["fixed_2", "best_of_3", "best_of_5"]),
   });
 
-  // FORMAT_LABEL defined inside component so t() is available
-  const FORMAT_LABEL: Record<TournamentFormat, string> = {
-    group_only: t("classManager.formatGroupOnly"),
-    group_knockout: t("classManager.formatGroupKnockout"),
-    knockout_only: t("classManager.formatKnockoutOnly"),
-  };
+  const FORMAT_LABEL = classFormatLabels(t);
 
   const initialValues: ClassFormValues = editing
     ? {
@@ -150,7 +165,7 @@ function ClassFormDialog({
         name: value.name,
         pair_capacity: value.pair_capacity,
         pairs_per_group: value.pairs_per_group,
-        format: value.format as TournamentFormat,
+        format: value.format,
         advance_count: value.advance_count,
         has_lower_bracket: value.has_lower_bracket,
         allow_drop_to_lower: value.allow_drop_to_lower,
@@ -174,6 +189,12 @@ function ClassFormDialog({
   // Watch format to conditionally show advance_count / has_lower_bracket
   const format = useStore(form.store, (s) => s.values.format);
   const hasLowerBracket = useStore(form.store, (s) => s.values.has_lower_bracket);
+  const isCrossTeam = format === "cross_team_only" || format === "cross_team_knockout";
+  // Positive list, not `!== "group_only"` — the lower-bracket options only mean
+  // something for a format that actually has a knockout stage, and an exclusion
+  // silently opts every future format in.
+  const hasKnockoutStage =
+    format === "group_knockout" || format === "knockout_only" || format === "cross_team_knockout";
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
@@ -260,25 +281,29 @@ function ClassFormDialog({
                   <FieldLabel htmlFor={field.name}>{t("classManager.fieldFormat")}</FieldLabel>
                   <Select
                     value={field.state.value}
-                    onValueChange={(v) => field.handleChange(v as TournamentFormat)}
+                    onValueChange={(v) => field.handleChange(v as ClassFormat)}
                   >
                     <SelectTrigger id={field.name} className="w-full">
                       <SelectValue>
-                        {(v: string) => FORMAT_LABEL[v as TournamentFormat] ?? v}
+                        {(v: string) => FORMAT_LABEL[v as ClassFormat] ?? v}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="group_only">{t("classManager.formatGroupOnly")}</SelectItem>
                       <SelectItem value="group_knockout">{t("classManager.formatGroupKnockout")}</SelectItem>
                       <SelectItem value="knockout_only">{t("classManager.formatKnockoutOnly")}</SelectItem>
+                      <SelectItem value="cross_team_only">{t("classManager.formatCrossTeamOnly")}</SelectItem>
+                      <SelectItem value="cross_team_knockout">{t("classManager.formatCrossTeamKnockout")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
               )}
             </form.Field>
 
-            {/* pairs_per_group — only shown when format includes groups */}
-            {format !== "knockout_only" && (
+            {/* pairs_per_group — only shown when format includes groups (cross-team
+                formats collapse to one group of everyone, so the field is meaningless
+                there; its value still submits unchanged via defaultValues) */}
+            {format !== "knockout_only" && !isCrossTeam && (
               <form.Field name="pairs_per_group">
                 {(field) => {
                   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
@@ -300,8 +325,15 @@ function ClassFormDialog({
               </form.Field>
             )}
 
-            {/* advance_count — only when format includes knockout */}
-            {format === "group_knockout" && (
+            {isCrossTeam && (
+              <p className="text-xs text-muted-foreground">{t("classManager.hintCrossTeam")}</p>
+            )}
+
+            {/* advance_count — only when format includes knockout seeded from a
+                group stage (cross-team knockout seeds from its one cross-team group
+                the same way group_knockout seeds from its many — see
+                generateKnockoutForClassAction) */}
+            {(format === "group_knockout" || format === "cross_team_knockout") && (
               <form.Field name="advance_count">
                 {(field) => {
                   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
@@ -324,7 +356,7 @@ function ClassFormDialog({
             )}
 
             {/* has_lower_bracket */}
-            {format !== "group_only" && (
+            {hasKnockoutStage && (
               <form.Field name="has_lower_bracket">
                 {(field) => (
                   <Field>
@@ -344,7 +376,7 @@ function ClassFormDialog({
             )}
 
             {/* allow_drop_to_lower — only meaningful when has_lower_bracket is on */}
-            {format !== "group_only" && hasLowerBracket && (
+            {hasKnockoutStage && hasLowerBracket && (
               <form.Field name="allow_drop_to_lower">
                 {(field) => (
                   <Field>
@@ -427,7 +459,7 @@ function SortableClassRow({
   disabled: boolean;
   onEdit: (cls: TournamentClass) => void;
   onDelete: (cls: TournamentClass) => void;
-  formatLabel: (f: TournamentFormat) => string;
+  formatLabel: (f: ClassFormat) => string;
 }) {
   const t = useTranslations("tournament");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -533,12 +565,7 @@ export function ClassManager({ tournamentId, classes: initialClasses, isOwner }:
   const [savePending, startSave] = useTransition();
   const [deletePending, startDelete] = useTransition();
 
-  // FORMAT_LABEL defined inside component so t() is available
-  const FORMAT_LABEL: Record<TournamentFormat, string> = {
-    group_only: t("classManager.formatGroupOnly"),
-    group_knockout: t("classManager.formatGroupKnockout"),
-    knockout_only: t("classManager.formatKnockoutOnly"),
-  };
+  const FORMAT_LABEL = classFormatLabels(t);
 
   // Serialized-write refs for reorder — same pattern as court-manager
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

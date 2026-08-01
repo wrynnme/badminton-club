@@ -333,6 +333,47 @@ export async function updateTournamentSettingsAction(
   return { ok: true, settings: merged };
 }
 
+/**
+ * OWNER-ONLY hard delete of a tournament. Co-admins cannot delete (exact
+ * owner_id check, NOT assertCanEdit — a co-admin losing the whole tournament is
+ * a bigger blast radius than anything else they can do). Every child row —
+ * teams (and through them team_players / pairs / group_teams), groups, matches,
+ * tournament_classes, tournament_admins, audit_logs — is removed by FK
+ * ON DELETE CASCADE, verified live, so deleting the tournament row is enough.
+ * Redirects to /tournaments on success (redirect throws → called last).
+ */
+export async function deleteTournamentAction(tournamentId: string): Promise<{ error: string }> {
+  const session = await getSession();
+  if (!session) return await loginRedirect();
+
+  const t = await getTranslations("actions");
+  const sb = await createAdminClient();
+
+  // share_token has to be read BEFORE the delete — the public /t/[token] subtree
+  // still needs invalidating afterwards, and by then the row is gone.
+  const { data: tournament } = await sb
+    .from("tournaments")
+    .select("owner_id, share_token")
+    .eq("id", tournamentId)
+    .maybeSingle();
+  if (!tournament || tournament.owner_id !== session.profileId) {
+    return { error: t("tournament.noPermission") };
+  }
+
+  const { error } = await sb.from("tournaments").delete().eq("id", tournamentId);
+  if (error) {
+    console.error("[deleteTournamentAction]", error);
+    return { error: t("tournament.deleteTournamentFailed") };
+  }
+
+  revalidatePath("/tournaments");
+  revalidatePath(`/tournaments/${tournamentId}`);
+  if (tournament.share_token) {
+    revalidatePath(`/t/${tournament.share_token}`, "layout");
+  }
+  redirect("/tournaments");
+}
+
 const TeamSchema = z.object({
   tournament_id: z.string().uuid(),
   name: z.string().min(1, "ระบุชื่อทีม"),

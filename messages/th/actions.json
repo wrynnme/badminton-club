@@ -169,6 +169,8 @@
     "playerAlreadyPaired": "ผู้เล่นบางคนถูกจับคู่ไว้แล้ว",
     "createPairFailed": "สร้างคู่ไม่สำเร็จ",
     "deletePairFailed": "ลบคู่ไม่สำเร็จ",
+    "pairAlreadyPlayed": "คู่นี้มีตารางแข่งแล้ว — เปลี่ยน class หรือสลับตัวผู้เล่นไม่ได้",
+    "savePairFailed": "บันทึกคู่ไม่สำเร็จ",
     "selectFromSearch": "เลือกผู้ใช้จากผลการค้นหา",
     "userNotFound": "ไม่พบผู้ใช้",
     "cannotAddSelf": "ไม่สามารถเพิ่มตัวเองเป็น co-admin",
@@ -179,7 +181,8 @@
     "loadCoAdminsFailed": "โหลดรายชื่อผู้ช่วยดูแลไม่สำเร็จ",
     "searchFailed": "ค้นหาไม่สำเร็จ",
     "loadAuditLogsFailed": "โหลดประวัติการแก้ไขไม่สำเร็จ",
-    "profileSaveFailed": "บันทึกไม่สำเร็จ"
+    "profileSaveFailed": "บันทึกไม่สำเร็จ",
+    "deleteTournamentFailed": "ลบทัวร์นาเมนต์ไม่สำเร็จ"
   },
   "class": {
     "noPermission": "ไม่มีสิทธิ์",
@@ -207,7 +210,10 @@
     "pairMatchInsertFailed": "สร้างแมตช์คู่ไม่สำเร็จ",
     "noGroupMatches": "ยังไม่มีแมตช์รอบกลุ่ม — สร้างกลุ่มก่อน",
     "insufficientAdvancingPairs": "คู่ที่ผ่านรอบมีไม่ถึง 2 คู่",
-    "knockoutInsertFailed": "สร้างสายน็อกเอาต์ไม่สำเร็จ"
+    "knockoutInsertFailed": "สร้างสายน็อกเอาต์ไม่สำเร็จ",
+    "crossTeamNeedsTwoTeams": "รุ่นนี้มีคู่จากทีมเดียว — รูปแบบเจอทุกคู่ต่างทีมต้องมีอย่างน้อย 2 ทีม",
+    "crossTeamMinTwoPairs": "ต้องมีอย่างน้อย 2 คู่ในรุ่นนี้",
+    "noKnockoutStage": "รุ่นนี้ตั้งไว้แบบไม่มีน็อคเอ้า — เปลี่ยนรูปแบบรุ่นก่อนถ้าต้องการสร้างสาย"
   },
   "match": {
     "alreadyCompleted": "แมตช์นี้บันทึกผลแล้ว — รีเซ็ตก่อนแก้ไข",

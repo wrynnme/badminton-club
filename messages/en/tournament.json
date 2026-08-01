@@ -33,7 +33,6 @@
     "memberNameRequired": "Member name required",
     "toastTeamAdded": "Team added",
     "toastMemberAdded": "Member added",
-    "toastPlayerEdited": "Player updated",
     "toastPlayerRemoved": "Player removed",
     "toastTeamDeleted": "Team deleted",
     "toastBulkAllReady": "Everyone is already checked in",
@@ -72,11 +71,9 @@
     "ariaBulkCheckIn": "Check in all in team {name}",
     "ariaCollapse": "Collapse",
     "ariaExpand": "Expand",
-    "ariaEdit": "Edit",
     "ariaRemovePlayer": "Remove player",
     "ariaAddMember": "Add member to team {name}",
     "ariaDeleteTeam": "Delete team",
-    "ariaSave": "Save",
     "emptyMembers": "No members yet",
     "emptyTeams": "No teams yet — click \"Add team\" to start",
     "sectionTeams": "Teams",
@@ -634,7 +631,10 @@
     "tooltipAddClass": "Add a new event class to this tournament",
     "formatGroupOnly": "Group stage",
     "formatGroupKnockout": "Group + Knockout",
-    "formatKnockoutOnly": "Knockout only"
+    "formatKnockoutOnly": "Knockout only",
+    "formatCrossTeamOnly": "Every pair vs every other team",
+    "formatCrossTeamKnockout": "Every pair vs every other team + knockout",
+    "hintCrossTeam": "Every pair meets every pair from the other teams in this class and never a teammate — no groups needed"
   },
   "classGroupStage": {
     "sectionTitle": "Group stage",
@@ -651,7 +651,9 @@
     "emptyPublic": "No groups yet",
     "viewTable": "Table",
     "matchCount": "Matches ({count})",
-    "emptyNoClassGroups": "No classes with a group stage yet — add a class in the Settings tab"
+    "emptyNoClassGroups": "No classes with a group stage yet — add a class in the Settings tab",
+    "crossTeamUnbalanced": "Teams entered different numbers of pairs — pairs from the smaller team play more matches ({detail}), so league points are not directly comparable",
+    "crossTeamMatchSummary": "{matches} matches · {perPair} per pair"
   },
   "pairManager": {
     "errorSelectTwo": "Select 2 players",
@@ -745,6 +747,8 @@
     "newTournamentHeading": "Create tournament",
     "newTournamentCardTitle": "Tournament info",
     "myListHeading": "My Tournaments",
+    "mineButton": "My tournaments",
+    "mineButtonTip": "Only tournaments you own or co-manage",
     "myListEmpty": "You don't own or co-admin any tournaments yet",
     "listHeading": "Tournaments",
     "listCreateButton": "Create tournament",
@@ -781,6 +785,51 @@
     "tvViewBracketLabel": "View bracket",
     "tvPublicBracketEmpty": "No knockout bracket yet",
     "tvPublicBracketExitLabel": "Exit",
-    "pairPageBack": "Back"
+    "pairPageBack": "Back",
+    "dangerZoneHeading": "Danger zone",
+    "dangerZoneDesc": "Permanently delete this tournament including all teams, players, pairs, and matches — cannot be undone"
+  },
+  "pairEditDialog": {
+    "title": "Edit pair",
+    "fieldName": "Pair name",
+    "placeholderName": "Optional",
+    "fieldClass": "Class",
+    "fieldMembers": "Members",
+    "hintSelectTwo": "Pick two players",
+    "lockedNotice": "This pair is already in {count} scheduled match(es) — only the name can be changed",
+    "btnSave": "Save",
+    "btnCancel": "Cancel",
+    "btnDelete": "Delete this pair",
+    "confirmDelete": "Delete this pair? Matches it played will be left without players.",
+    "confirmDeleteLocked": "Delete this pair? {count} scheduled match(es) will be left without players and any recorded result becomes unattributable",
+    "toastSaved": "Pair saved",
+    "toastDeleted": "Pair deleted",
+    "tooltipEdit": "Edit {name}",
+    "ariaEdit": "Edit pair {name}"
+  },
+  "playerEditDialog": {
+    "title": "Edit player",
+    "fieldName": "Name",
+    "fieldLevel": "Level",
+    "btnSave": "Save",
+    "btnCancel": "Cancel",
+    "toastSaved": "Player saved",
+    "tooltipEdit": "Edit {name}",
+    "ariaEdit": "Edit player {name}"
+  },
+  "deleteTournament": {
+    "triggerButton": "Delete tournament",
+    "dialogTitle": "Delete tournament \"{name}\"?",
+    "dialogDescription": "This will permanently:",
+    "bullet1Pre": "Delete all ",
+    "bullet1": "teams / players / pairs / groups / matches / classes",
+    "bullet1Post": " in this tournament",
+    "bullet2": "Remove all co-admins and the audit history",
+    "bullet3": "Break the public share link immediately",
+    "permanent": "Permanent — cannot be undone",
+    "confirmLabel": "Type the tournament name \"{name}\" to confirm",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "confirm": "Permanently delete tournament"
   }
 }

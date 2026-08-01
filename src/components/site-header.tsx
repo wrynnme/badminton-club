@@ -57,9 +57,9 @@ export async function SiteHeader() {
             </>
           )}
         </nav>
+        {/* Mobile header (Step 5): logo + avatar + hamburger only — theme and
+            language toggles live at the bottom of the hamburger popover. */}
         <div className="flex sm:hidden items-center gap-1">
-          <LocaleSwitcher />
-          <ThemeToggle />
           {session && (
             <Link href="/settings" aria-label={t("accountSettings")}>
               <Avatar className="h-8 w-8">

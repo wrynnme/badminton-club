@@ -7,6 +7,7 @@ import { TournamentLiveWrapper } from "@/components/tournament/tournament-live-w
 import { TvAutoRefresh } from "@/components/tournament/tv-auto-refresh";
 import { PairScheduleView } from "@/components/tournament/pair-schedule-view";
 import { getTranslations } from "next-intl/server";
+import { MUTED_LINK_CLASS } from "@/lib/link-styles";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export default async function AdminPairSchedulePage({
         <div className="max-w-xl mx-auto px-4 py-6 space-y-4">
           <Link
             href={data.backHref}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className={MUTED_LINK_CLASS}
           >
             <ArrowLeft className="h-4 w-4" />
             {t("page.pairPageBack")}

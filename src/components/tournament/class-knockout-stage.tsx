@@ -90,9 +90,10 @@ export function ClassKnockoutStage({
   matchRowSize?: "compact" | "comfortable";
 }) {
   const t = useTranslations("tournament");
-  // Only classes whose format includes a knockout stage
+  // Only classes whose format includes a knockout stage. Listed positively: a new
+  // format must opt in, rather than inheriting a bracket by not being excluded.
   const koClasses = useMemo(
-    () => classes.filter((c) => c.format !== "group_only"),
+    () => classes.filter((c) => c.format === "group_knockout" || c.format === "knockout_only" || c.format === "cross_team_knockout"),
     [classes],
   );
 

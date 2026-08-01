@@ -33,7 +33,6 @@
     "memberNameRequired": "ระบุชื่อสมาชิก",
     "toastTeamAdded": "เพิ่มทีมแล้ว",
     "toastMemberAdded": "เพิ่มสมาชิกแล้ว",
-    "toastPlayerEdited": "แก้ไขผู้เล่นแล้ว",
     "toastPlayerRemoved": "ลบผู้เล่นแล้ว",
     "toastTeamDeleted": "ลบทีมแล้ว",
     "toastBulkAllReady": "ทุกคนพร้อมอยู่แล้ว",
@@ -72,11 +71,9 @@
     "ariaBulkCheckIn": "เช็คอินทุกคนในทีม {name}",
     "ariaCollapse": "เลื่อนขึ้น",
     "ariaExpand": "เลื่อนลง",
-    "ariaEdit": "แก้ไข",
     "ariaRemovePlayer": "ลบผู้เล่น",
     "ariaAddMember": "เพิ่มสมาชิกในทีม {name}",
     "ariaDeleteTeam": "ลบทีม",
-    "ariaSave": "บันทึก",
     "emptyMembers": "ยังไม่มีสมาชิก",
     "emptyTeams": "ยังไม่มีทีม — กด \"เพิ่มทีม\" เพื่อเริ่ม",
     "sectionTeams": "ทีม",
@@ -634,7 +631,10 @@
     "tooltipAddClass": "เพิ่ม event class ใหม่ให้ tournament นี้",
     "formatGroupOnly": "แบ่งกลุ่ม",
     "formatGroupKnockout": "แบ่งกลุ่ม + น็อคเอ้า",
-    "formatKnockoutOnly": "น็อคเอ้า"
+    "formatKnockoutOnly": "น็อคเอ้า",
+    "formatCrossTeamOnly": "เจอทุกคู่ต่างทีม",
+    "formatCrossTeamKnockout": "เจอทุกคู่ต่างทีม + น็อคเอ้า",
+    "hintCrossTeam": "ทุกคู่จะเจอทุกคู่ของทีมอื่นในรุ่นนี้ ไม่เจอเพื่อนร่วมทีม — ไม่ต้องแบ่งกลุ่ม"
   },
   "classGroupStage": {
     "sectionTitle": "รอบแบ่งกลุ่ม",
@@ -651,7 +651,9 @@
     "emptyPublic": "ยังไม่มีการแบ่งกลุ่ม",
     "viewTable": "ตาราง",
     "matchCount": "แมตช์ ({count})",
-    "emptyNoClassGroups": "ยังไม่มี class ที่มีรอบแบ่งกลุ่ม — เพิ่ม class ในแท็บ \"ตั้งค่า\""
+    "emptyNoClassGroups": "ยังไม่มี class ที่มีรอบแบ่งกลุ่ม — เพิ่ม class ในแท็บ \"ตั้งค่า\"",
+    "crossTeamUnbalanced": "ทีมส่งคู่ไม่เท่ากัน — คู่จากทีมที่ส่งน้อยจะได้แข่งมากกว่า ({detail}) แต้มสะสมจึงเทียบกันตรงๆ ไม่ได้",
+    "crossTeamMatchSummary": "{matches} แมตช์ · คู่ละ {perPair} แมตช์"
   },
   "pairManager": {
     "errorSelectTwo": "เลือก 2 คน",
@@ -745,6 +747,8 @@
     "newTournamentHeading": "สร้างทัวร์นาเมนต์",
     "newTournamentCardTitle": "ข้อมูลทัวร์นาเมนต์",
     "myListHeading": "ทัวร์นาเมนต์ของฉัน",
+    "mineButton": "ของฉัน",
+    "mineButtonTip": "เฉพาะทัวร์นาเมนต์ที่คุณเป็นเจ้าของหรือร่วมดูแล",
     "myListEmpty": "ยังไม่มีทัวร์นาเมนต์ที่คุณเป็นเจ้าของหรือดูแล",
     "listHeading": "ทัวร์นาเมนต์",
     "listCreateButton": "สร้างทัวร์นาเมนต์",
@@ -781,6 +785,51 @@
     "tvViewBracketLabel": "ดูสาย",
     "tvPublicBracketEmpty": "ยังไม่มีสายน็อคเอ้า",
     "tvPublicBracketExitLabel": "ออก",
-    "pairPageBack": "กลับ"
+    "pairPageBack": "กลับ",
+    "dangerZoneHeading": "เขตอันตราย",
+    "dangerZoneDesc": "ลบทัวร์นาเมนต์นี้ถาวร พร้อมทีม ผู้เล่น คู่ และแมตช์ทั้งหมด — กู้คืนไม่ได้"
+  },
+  "pairEditDialog": {
+    "title": "แก้ไขคู่",
+    "fieldName": "ชื่อคู่",
+    "placeholderName": "ไม่ตั้งชื่อก็ได้",
+    "fieldClass": "Class",
+    "fieldMembers": "ผู้เล่นในคู่",
+    "hintSelectTwo": "เลือกผู้เล่น 2 คน",
+    "lockedNotice": "คู่นี้มีตารางแข่งแล้ว {count} แมตช์ — แก้ได้เฉพาะชื่อคู่",
+    "btnSave": "บันทึก",
+    "btnCancel": "ยกเลิก",
+    "btnDelete": "ลบคู่นี้",
+    "confirmDelete": "ลบคู่นี้ใช่ไหม? แมตช์ที่คู่นี้ลงจะไม่มีผู้เล่น",
+    "confirmDeleteLocked": "ลบคู่นี้ใช่ไหม? {count} แมตช์ที่จัดไว้จะไม่มีผู้เล่นและผลที่บันทึกไว้จะอ้างอิงไม่ได้",
+    "toastSaved": "บันทึกคู่แล้ว",
+    "toastDeleted": "ลบคู่แล้ว",
+    "tooltipEdit": "แก้ไข {name}",
+    "ariaEdit": "แก้ไขคู่ {name}"
+  },
+  "playerEditDialog": {
+    "title": "แก้ไขผู้เล่น",
+    "fieldName": "ชื่อ",
+    "fieldLevel": "ระดับฝีมือ",
+    "btnSave": "บันทึก",
+    "btnCancel": "ยกเลิก",
+    "toastSaved": "บันทึกผู้เล่นแล้ว",
+    "tooltipEdit": "แก้ไข {name}",
+    "ariaEdit": "แก้ไขผู้เล่น {name}"
+  },
+  "deleteTournament": {
+    "triggerButton": "ลบทัวร์นาเมนต์",
+    "dialogTitle": "ลบทัวร์นาเมนต์ \"{name}\"?",
+    "dialogDescription": "การลบจะมีผลดังนี้:",
+    "bullet1Pre": "ลบ",
+    "bullet1": "ทีม / ผู้เล่น / คู่ / กลุ่ม / แมตช์ / รุ่นแข่ง ทั้งหมด",
+    "bullet1Post": "ของทัวร์นาเมนต์นี้",
+    "bullet2": "ผู้ช่วยดูแล (co-admin) และประวัติการแก้ไขจะถูกลบไปด้วย",
+    "bullet3": "ลิงก์แชร์สาธารณะจะใช้ไม่ได้ทันที",
+    "permanent": "ลบถาวร — กู้คืนไม่ได้",
+    "confirmLabel": "พิมพ์ชื่อทัวร์นาเมนต์ \"{name}\" เพื่อยืนยัน",
+    "cancel": "ยกเลิก",
+    "deleting": "กำลังลบ…",
+    "confirm": "ลบทัวร์นาเมนต์ถาวร"
   }
 }

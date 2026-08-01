@@ -1,8 +1,9 @@
 /**
  * session-done.ts — "ปิดรอบ" done state for a รอบตี (grilled 2026-07-16).
  * Display-only: a done session vanishes from /clubs (hero + "รอบตีของฉัน")
- * while /clubs/mine and the series home keep full history with a "จบแล้ว"
- * badge. Editing stays open and `active_session_id` is untouched. Done =
+ * and reappears on /clubs/mine ("ประวัติรอบตี" — done rounds only, since the
+ * Step 5 nav split); the series home keeps every round with a "จบแล้ว" badge.
+ * Editing stays open and `active_session_id` is untouched. Done =
  * manually closed (`clubs.closed_at`) OR `play_date` already past — the auto
  * path is derived here so no cron ever writes the column.
  */
@@ -26,4 +27,13 @@ export function liveSessions<T extends { play_date: string; closed_at: string | 
   todayBkk: string,
 ): T[] {
   return rows.filter((r) => !isSessionDone(r, todayBkk));
+}
+
+/** The done subset — mirror of `liveSessions`, for /clubs/mine (ประวัติรอบตี)
+ *  and the "รอบที่จบแล้ว (N)" count on /clubs. */
+export function doneSessions<T extends { play_date: string; closed_at: string | null }>(
+  rows: T[],
+  todayBkk: string,
+): T[] {
+  return rows.filter((r) => isSessionDone(r, todayBkk));
 }

@@ -260,6 +260,11 @@ export type ClubMatch = {
 export type TournamentMode = "sports_day" | "competition";
 export type TournamentStatus = "draft" | "registering" | "ongoing" | "completed";
 export type TournamentFormat = "group_only" | "group_knockout" | "knockout_only";
+// Classes support two formats the tournament level does not: the cross-team round
+// robin (every pair meets every pair of every OTHER team, never a teammate) and the
+// same followed by a knockout. Tournament-level format must stay as-is — the create
+// form and public hero render from it.
+export type ClassFormat = TournamentFormat | "cross_team_only" | "cross_team_knockout";
 export type SeedingMethod = "random" | "by_group_score";
 export type TeamRole = "captain" | "member";
 export type MatchUnit = "team" | "pair";
@@ -274,7 +279,7 @@ export type TournamentClass = {
   name: string;
   pair_capacity: number | null;
   pairs_per_group: number;
-  format: TournamentFormat;
+  format: ClassFormat;
   advance_count: number;
   has_lower_bracket: boolean;
   allow_drop_to_lower: boolean;

@@ -16,9 +16,10 @@ import type { Competitor } from "@/lib/tournament/competitor";
  * กำลังแข่ง (in-progress, court + elapsed) · ถัดไป (pending, court + queue + opponent) ·
  * จบแล้ว (completed score, via the shared MatchHistoryList).
  *
- * Client component; ScheduleMatchCard is now async server component — wrap calls
- * will resolve at render time in RSC context. Here we keep this as client because
- * MatchHistoryList is client and props are serializable.
+ * Client component; ScheduleMatchCard is a client component too — an async
+ * server component imported from a client module compiles as an (illegal)
+ * async client component, which is why both it and StandingsTable are sync
+ * client components using useTranslations.
  */
 export function PairScheduleView({
   pair,

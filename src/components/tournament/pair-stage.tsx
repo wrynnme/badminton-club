@@ -226,9 +226,11 @@ export function PairStage({
                 key={t.id}
                 team={t}
                 pairs={pairsByTeam.get(t.id) ?? []}
+                matches={matches}
                 isOwner={isOwner}
                 classes={classes}
                 levels={levels}
+                filterClassId={classFilter === "all" ? null : classFilter}
               />
             ))}
           </div>
@@ -263,6 +265,7 @@ export function PairStage({
                 key={t.id}
                 team={t}
                 pairs={pairsByTeam.get(t.id) ?? []}
+                matches={matches}
                 isOwner={isOwner}
                 levels={levels}
               />

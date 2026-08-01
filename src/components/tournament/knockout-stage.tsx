@@ -16,7 +16,7 @@ import { generateKnockoutForClassAction } from "@/lib/actions/classes";
 import { buildCompetitorMap, teamToCompetitor } from "@/lib/tournament/competitor";
 import { roundLabel, lowerRoundLabel } from "@/lib/tournament/bracket";
 import { parseDivision, divisionTone } from "@/lib/tournament/divisions";
-import type { Match, Team, MatchUnit, PairWithPlayers } from "@/lib/types";
+import type { Match, Team, MatchUnit, PairWithPlayers, ClassFormat } from "@/lib/types";
 
 function BracketSection({
   label,
@@ -131,7 +131,11 @@ export function KnockoutStage({
   matchUnit: MatchUnit;
   advanceCount: number;
   isOwner: boolean;
-  format: "group_only" | "group_knockout" | "knockout_only";
+  // ClassFormat (superset of TournamentFormat) — class-scoped instances pass
+  // cross_team_only/cross_team_knockout through here too; the requirement
+  // checklist below treats cross_team_knockout like group_knockout since both
+  // seed the bracket from a completed group stage.
+  format: ClassFormat;
   groupCount?: number;
   groupMatchTotal?: number;
   groupMatchCompleted?: number;
@@ -171,7 +175,7 @@ export function KnockoutStage({
   if (matchUnit === "pair") {
     const pairCount = (pairs ?? []).length;
     reqs.push({ label: t("knockoutStage.reqPairCount", { count: pairCount }), met: pairCount >= 2 });
-    if (format === "group_knockout") {
+    if (format === "group_knockout" || format === "cross_team_knockout") {
       reqs.push({ label: t("knockoutStage.reqGroupMatches", { count: groupMatchTotal ?? 0 }), met: (groupMatchTotal ?? 0) > 0 });
       reqs.push({ label: t("knockoutStage.reqGroupResult", { completed: groupMatchCompleted ?? 0, total: groupMatchTotal ?? 0 }), met: (groupMatchCompleted ?? 0) > 0 });
     }

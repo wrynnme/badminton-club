@@ -12,8 +12,9 @@ import { generateAllPairMatches } from "@/lib/tournament/scheduling";
 import { computeStandings } from "@/lib/tournament/scoring";
 import { buildBracket, buildDoubleBracket, nextPowerOf2, selectBracketFillers, standingsToFillers } from "@/lib/tournament/bracket";
 import type { BracketEntry, BracketMatchDef, BracketFiller } from "@/lib/tournament/bracket";
-import type { Match, TournamentFormat } from "@/lib/types";
+import type { Match, ClassFormat } from "@/lib/types";
 import { balancedTeamGroupAssignment } from "@/lib/tournament/class-grouping";
+import { planCrossTeamClass } from "@/lib/tournament/cross-team-grouping";
 import { getTournamentSettings } from "@/lib/tournament/settings.server";
 
 // ============ ASSUMPTIONS ============
@@ -37,7 +38,7 @@ export type ClassInput = {
   name: string;
   pair_capacity?: number | null;
   pairs_per_group: number;
-  format: TournamentFormat;
+  format: ClassFormat;
   advance_count: number;
   has_lower_bracket: boolean;
   allow_drop_to_lower: boolean;
@@ -123,6 +124,49 @@ function byeWalkoverGames(winnerIs: "a" | "b"): {
   return winnerIs === "a"
     ? { games: [{ a: 21, b: 15 }, { a: 21, b: 15 }], teamAScore: 2, teamBScore: 0 }
     : { games: [{ a: 15, b: 21 }, { a: 15, b: 21 }], teamAScore: 0, teamBScore: 2 };
+}
+
+// Group formats: every pair in the group meets every other, so each pair is its own
+// "team". Cross-team formats: pairs are bucketed by their real team, so
+// generateAllPairMatches produces only inter-team matchups and never a teammate.
+// Shared by generateGroupsForClassAction and generatePairMatchesForClassAction so
+// the two call sites cannot drift.
+function teamPairsForGroup(
+  groupPairIds: string[],
+  pairTeamMap: Map<string, string>,
+  isCrossTeam: boolean,
+): Array<{ teamId: string; pairIds: string[] }> {
+  if (!isCrossTeam) {
+    return groupPairIds.map((pairId) => ({
+      teamId: pairTeamMap.get(pairId) ?? pairId, // fallback: use pairId itself (should not happen)
+      pairIds: [pairId],
+    }));
+  }
+  const buckets = new Map<string, string[]>();
+  for (const pairId of groupPairIds) {
+    const teamId = pairTeamMap.get(pairId) ?? pairId;
+    const bucket = buckets.get(teamId);
+    if (bucket) bucket.push(pairId);
+    else buckets.set(teamId, [pairId]);
+  }
+  return [...buckets.entries()].map(([teamId, pairIds]) => ({ teamId, pairIds }));
+}
+
+// planCrossTeamClass (Task 2) returns Thai literals so its own tests stay
+// independent of the i18n layer. Translate them to the actions catalog here —
+// the action layer is where translation belongs — by matching on the exact
+// literal the helper returns.
+function translateCrossTeamPlanError(
+  t: Awaited<ReturnType<typeof getTranslations>>,
+  error: string,
+): string {
+  if (error === "ต้องมีอย่างน้อย 2 คู่ในรุ่นนี้") return t("class.crossTeamMinTwoPairs");
+  if (error === "รุ่นนี้มีคู่จากทีมเดียว — รูปแบบเจอทุกคู่ต่างทีมต้องมีอย่างน้อย 2 ทีม") {
+    return t("class.crossTeamNeedsTwoTeams");
+  }
+  // Defensive fallback — unreachable given planCrossTeamClass's two failure
+  // branches today; surfaces the raw (Thai) message rather than hiding it.
+  return error;
 }
 
 // ============ CRUD (owner-only) ============
@@ -464,11 +508,19 @@ export async function upgradeToCompetitionAction(
  *
  * Flow:
  *  1. Load class config + pairs assigned to this class.
- *  2. Run balancedTeamGroupAssignment (cross-team rule, deterministic).
+ *  2. Determine grouping:
+ *     - group_only / group_knockout: run balancedTeamGroupAssignment (no two
+ *       pairs from the same team share a group, group sizes kept even).
+ *     - cross_team_only / cross_team_knockout: validate via planCrossTeamClass
+ *       (needs ≥2 teams), then collapse to ONE group holding every pair in the
+ *       class — see the ASSUMPTIONS block (group membership lives in
+ *       matches.group_id, so one group keeps every downstream consumer working).
  *  3. Delete this class's existing groups + matches (scoped — siblings untouched).
  *  4. Insert fresh groups rows with class_id + tournament_id.
- *  5. Build round-robin within each group via generateAllPairMatches
- *     (each pair is its own singleton "team" to honour the cross-team guarantee).
+ *  5. Build round-robin within each group via generateAllPairMatches, using
+ *     teamPairsForGroup to pick the "team" bucketing: singleton-per-pair for
+ *     group formats (honours the cross-team rule within the group), real teams
+ *     for cross-team formats (produces only inter-team matchups, never a teammate).
  *  6. Insert match rows with class_id + group_id; match_number continues from
  *     tournament-global max to avoid collisions.
  *  7. Audit + revalidate.
@@ -506,14 +558,31 @@ export async function generateGroupsForClassAction(
   const pairs = (pairsRaw ?? []) as RawPair[];
   if (pairs.length < 2) return { error: t("class.minTwoPairs") };
 
-  // Run the balanced grouping algorithm.
-  const groupingResult = balancedTeamGroupAssignment(
-    pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })),
-    classRow.pairs_per_group,
-  );
-  if (!groupingResult.ok) return { error: groupingResult.error };
+  const isCrossTeam =
+    classRow.format === "cross_team_only" || classRow.format === "cross_team_knockout";
 
-  const { groups: groupPairArrays } = groupingResult;
+  let groupPairArrays: string[][];
+  let groupNames: string[];
+
+  if (isCrossTeam) {
+    const plan = planCrossTeamClass(pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })));
+    if (!plan.ok) return { error: translateCrossTeamPlanError(t, plan.error) };
+    // One group holds the whole class: every consumer (standings, knockout seeding,
+    // the class tab, the queue) reads membership through matches.group_id, so a
+    // single group keeps them all working while the pairing inside it changes.
+    groupPairArrays = [pairs.map((p) => p.id)];
+    groupNames = [classRow.name];
+  } else {
+    // Run the balanced grouping algorithm.
+    const groupingResult = balancedTeamGroupAssignment(
+      pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })),
+      classRow.pairs_per_group,
+    );
+    if (!groupingResult.ok) return { error: groupingResult.error };
+    groupPairArrays = groupingResult.groups;
+    groupNames = groupPairArrays.map((_, idx) => `กลุ่ม ${String.fromCharCode(65 + idx)}`);
+  }
+
   if (groupPairArrays.length === 0) return { error: t("class.groupingFailed") };
 
   // Scoped delete: remove existing groups + their matches for this class only.
@@ -537,7 +606,7 @@ export async function generateGroupsForClassAction(
   const groupInserts = groupPairArrays.map((_, idx) => ({
     tournament_id: tournamentId,
     class_id: classId,
-    name: `กลุ่ม ${String.fromCharCode(65 + idx)}`, // A, B, C, ...
+    name: groupNames[idx],
   }));
 
   const { data: insertedGroups, error: groupInsertErr } = await sb
@@ -560,14 +629,12 @@ export async function generateGroupsForClassAction(
     const groupId = insertedGroups[gi].id;
     const groupPairIds = groupPairArrays[gi];
 
-    // Map each pair as a singleton "team" — generateAllPairMatches produces
-    // every i<j pair which is exactly round-robin within the group.
-    const singletonTeams = groupPairIds.map((pairId) => ({
-      teamId: pairTeamMap.get(pairId) ?? pairId, // fallback: use pairId itself (should not happen)
-      pairIds: [pairId],
-    }));
-
-    const rrMatches = generateAllPairMatches(singletonTeams);
+    // Group formats: each pair is its own singleton "team", so
+    // generateAllPairMatches produces every i<j pair — exactly round-robin
+    // within the group. Cross-team formats: pairs are bucketed by their real
+    // team, so it produces only inter-team matchups and never a teammate.
+    const rrTeamPairs = teamPairsForGroup(groupPairIds, pairTeamMap, isCrossTeam);
+    const rrMatches = generateAllPairMatches(rrTeamPairs);
 
     for (const m of rrMatches) {
       matchInserts.push({
@@ -648,6 +715,9 @@ export async function generatePairMatchesForClassAction(
     return { error: t("class.knockoutOnlyNoGroup") };
   }
 
+  const isCrossTeam =
+    classRow.format === "cross_team_only" || classRow.format === "cross_team_knockout";
+
   // Check existing groups for this class.
   const { data: existingGroups } = await sb
     .from("groups")
@@ -671,13 +741,27 @@ export async function generatePairMatchesForClassAction(
   if (pairs.length < 2) return { error: t("class.minTwoPairs") };
 
   // Re-derive group assignment deterministically (same input → same groups).
-  const groupingResult = balancedTeamGroupAssignment(
-    pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })),
-    classRow.pairs_per_group,
-  );
-  if (!groupingResult.ok) return { error: groupingResult.error };
-
-  const { groups: groupPairArrays } = groupingResult;
+  // Cross-team classes always collapse to exactly one group holding every pair
+  // (see generateGroupsForClassAction's isCrossTeam branch) — there is no
+  // per-group algorithm to re-run, unlike balancedTeamGroupAssignment below.
+  let groupPairArrays: string[][];
+  if (isCrossTeam) {
+    // Validate BEFORE the destructive match delete below. A cross-team class
+    // whose pairs all ended up on one team (e.g. the other team's pairs were
+    // deleted) still yields one group here, so without this check we would wipe
+    // the played matches and only then discover generateAllPairMatches returns
+    // nothing — with no way back. Mirrors generateGroupsForClassAction's guard.
+    const plan = planCrossTeamClass(pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })));
+    if (!plan.ok) return { error: translateCrossTeamPlanError(t, plan.error) };
+    groupPairArrays = [pairs.map((p) => p.id)];
+  } else {
+    const groupingResult = balancedTeamGroupAssignment(
+      pairs.map((p) => ({ pairId: p.id, teamId: p.team_id })),
+      classRow.pairs_per_group,
+    );
+    if (!groupingResult.ok) return { error: groupingResult.error };
+    groupPairArrays = groupingResult.groups;
+  }
 
   if (groupPairArrays.length !== existingGroups.length) {
     // Group count changed — full regeneration needed.
@@ -699,12 +783,8 @@ export async function generatePairMatchesForClassAction(
     const groupId = existingGroups[gi].id;
     const groupPairIds = groupPairArrays[gi];
 
-    const singletonTeams = groupPairIds.map((pairId) => ({
-      teamId: pairTeamMap.get(pairId) ?? pairId,
-      pairIds: [pairId],
-    }));
-
-    const rrMatches = generateAllPairMatches(singletonTeams);
+    const rrTeamPairs = teamPairsForGroup(groupPairIds, pairTeamMap, isCrossTeam);
+    const rrMatches = generateAllPairMatches(rrTeamPairs);
 
     for (const m of rrMatches) {
       matchInserts.push({
@@ -798,7 +878,19 @@ export async function generateKnockoutForClassAction(
   const { tournament_id: tournamentId } = classRow;
   if (!(await assertCanEdit(tournamentId, session.profileId))) return { error: t("class.noPermission") };
 
-  const format = classRow.format as TournamentFormat;
+  const format = classRow.format as ClassFormat;
+
+  // Refuse formats with no knockout stage. group_only was previously guarded only
+  // by the UI (class-knockout-stage.tsx filters it out of the tab list) — a direct
+  // call to this action bypassed that and fell into the "seed all pairs directly"
+  // branch below, which has no team-awareness. cross_team_only has the same gap,
+  // except for it the consequence is worse: the format's entire purpose is that
+  // teammates never meet, and that branch would seed a bracket with zero team
+  // filtering, guaranteeing teammate-vs-teammate matches. Guard both server-side
+  // here rather than relying on a UI filter, which is not a guarantee.
+  if (format === "group_only" || format === "cross_team_only") {
+    return { error: t("class.noKnockoutStage") };
+  }
 
   // Load this class's pairs with display names.
   type RawPair = {
@@ -822,7 +914,12 @@ export async function generateKnockoutForClassAction(
 
   let allMatches: BracketMatchDef[] = [];
 
-  if (format === "group_knockout") {
+  // cross_team_knockout is the cross-team round robin (one group holding the whole
+  // class — see generateGroupsForClassAction) followed by a knockout, so it takes
+  // the same group-seeded "top N per group" path as group_knockout: with exactly
+  // one group, "top N per group" already means "top N of the class". No seeding
+  // change needed for the cross-team case beyond accepting the format here.
+  if (format === "group_knockout" || format === "cross_team_knockout") {
     // Load all group matches for this class.
     const { data: groupMatchesRaw } = await sb
       .from("matches")
@@ -895,7 +992,11 @@ export async function generateKnockoutForClassAction(
       ? buildDoubleBracket(toEntries(seeds, bracketSize))
       : buildBracket(toEntries(seeds, bracketSize));
   } else {
-    // knockout_only — seed all pairs directly.
+    // knockout_only — the only format that reaches this branch. group_only and
+    // cross_team_only are both refused above (no knockout stage for either); the
+    // cross_team_only refusal specifically prevents this branch from seeding every
+    // pair against every other pair with no team filtering, which would have
+    // guaranteed teammate-vs-teammate matches.
     const seeds: Seed[] = pairs.map(pairSeed);
     const bracketSize = nextPowerOf2(seeds.length);
     allMatches = classRow.has_lower_bracket
