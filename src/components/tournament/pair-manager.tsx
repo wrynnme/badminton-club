@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, X, Pencil, Loader2, ListChecks } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -10,13 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { createPairAction, deletePairAction } from "@/lib/actions/pairs";
+import { createPairAction } from "@/lib/actions/pairs";
 import { EntityLink } from "@/components/tournament/stats/entity-link";
 import { PairScheduleLink } from "@/components/tournament/pair-schedule-link";
+import { PairDeleteDialog } from "@/components/tournament/pair-delete-dialog";
 import { PairEditDialog } from "@/components/tournament/pair-edit-dialog";
 import { classToneById, type ClassTone } from "@/lib/tournament/class-color";
+import { pairDisplayName } from "@/lib/tournament/pair-display-name";
 import { sortPlayersByLevel } from "@/lib/tournament/player-sort";
-import type { Level, Match, TeamWithPlayers, PairWithPlayers, TournamentClass } from "@/lib/types";
+import type { Level, TeamWithPlayers, PairWithPlayers, TournamentClass } from "@/lib/types";
 
 function CreatePairForm({ teamId, availablePlayers, classes = [], levelById, defaultClassId, onDone }: {
   teamId: string;
@@ -119,8 +121,9 @@ function CreatePairForm({ teamId, availablePlayers, classes = [], levelById, def
   );
 }
 
-function PairItem({ pair, isOwner, color, classCode, classTone, levelById, onEdit }: {
+function PairItem({ pair, matchCount, isOwner, color, classCode, classTone, levelById, onEdit }: {
   pair: PairWithPlayers;
+  matchCount: number;
   isOwner: boolean;
   color?: string | null;
   classCode?: string;
@@ -129,19 +132,15 @@ function PairItem({ pair, isOwner, color, classCode, classTone, levelById, onEdi
   onEdit: () => void;
 }) {
   const t = useTranslations("tournament");
-  const [delPending, startDel] = useTransition();
   const p1 = pair.player1;
   const p2 = pair.player2;
   const playerLevelLabels = [
     p1?.level_id ? levelById.get(p1.level_id) : undefined,
     p2?.level_id ? levelById.get(p2.level_id) : undefined,
   ].filter((v): v is string => !!v);
-  // Gives the edit button a distinct accessible name per pair instead of the
-  // same generic "Edit pair" on every row: pair name → member names → short id.
-  const pairDisplayName =
-    pair.display_pair_name
-    || [p1?.display_name, p2?.display_name].filter(Boolean).join(" / ")
-    || pair.id.slice(0, 6);
+  // Gives the edit and delete buttons a distinct accessible name per pair
+  // instead of the same generic "Edit pair" on every row.
+  const name = pairDisplayName(pair);
 
   return (
     <div className="flex items-center gap-2 text-sm py-1 px-2 border rounded">
@@ -188,35 +187,44 @@ function PairItem({ pair, isOwner, color, classCode, classTone, levelById, onEdi
           <TooltipTrigger
             render={
               <Button variant="ghost" size="icon" className="h-6 w-6"
-                aria-label={t("pairEditDialog.ariaEdit", { name: pairDisplayName })}
+                aria-label={t("pairEditDialog.ariaEdit", { name })}
                 onClick={onEdit}>
                 <Pencil className="h-3 w-3" />
               </Button>
             }
           />
-          <TooltipContent>{t("pairEditDialog.tooltipEdit", { name: pairDisplayName })}</TooltipContent>
+          <TooltipContent>{t("pairEditDialog.tooltipEdit", { name })}</TooltipContent>
         </Tooltip>
       )}
       {isOwner && (
-        <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive"
-          aria-label={t("pairManager.ariaDeletePair")}
-          disabled={delPending}
-          onClick={() => startDel(async () => {
-            const res = await deletePairAction(pair.id);
-            if (res?.error) toast.error(res.error);
-            else toast.success(t("pairManager.toastPairDeleted"));
-          })}>
-          {delPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
-        </Button>
+        <PairDeleteDialog
+          pair={pair}
+          matchCount={matchCount}
+          renderTrigger={(openDelete) => (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive"
+                    aria-label={t("pairDeleteDialog.tooltipDelete", { name })}
+                    onClick={openDelete}>
+                    <X className="h-3 w-3" />
+                  </Button>
+                }
+              />
+              <TooltipContent>{t("pairDeleteDialog.tooltipDelete", { name })}</TooltipContent>
+            </Tooltip>
+          )}
+        />
       )}
     </div>
   );
 }
 
-export function PairManager({ team, pairs, matches, isOwner, classes = [], levels = [], filterClassId = null }: {
+export function PairManager({ team, pairs, matchCountByPair, isOwner, classes = [], levels = [], filterClassId = null }: {
   team: TeamWithPlayers;
   pairs: PairWithPlayers[];
-  matches: Match[];
+  /** Matches per pair id, counted over the whole tournament (`countMatchesByPair`). */
+  matchCountByPair: Record<string, number>;
   isOwner: boolean;
   classes?: TournamentClass[];
   levels?: Level[];
@@ -245,16 +253,6 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
   // local re-renders (e.g. toggling `adding`).
   const editingPair = pairs.find((p) => p.id === editingPairId) ?? null;
 
-  const matchCountByPair = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const match of matches) {
-      for (const id of [match.pair_a_id, match.pair_b_id]) {
-        if (id) m.set(id, (m.get(id) ?? 0) + 1);
-      }
-    }
-    return m;
-  }, [matches]);
-
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -277,7 +275,7 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
         ) : (
           <div className="space-y-1">
             {visiblePairs.map((p) => (
-              <PairItem key={p.id} pair={p} isOwner={isOwner} color={team.color} classCode={p.class_id ? classCodeById.get(p.class_id) : undefined} classTone={classes.length > 0 ? toneForPair(p.class_id) : undefined} levelById={levelById} onEdit={() => setEditingPairId(p.id)} />
+              <PairItem key={p.id} pair={p} matchCount={matchCountByPair[p.id] ?? 0} isOwner={isOwner} color={team.color} classCode={p.class_id ? classCodeById.get(p.class_id) : undefined} classTone={classes.length > 0 ? toneForPair(p.class_id) : undefined} levelById={levelById} onEdit={() => setEditingPairId(p.id)} />
             ))}
           </div>
         )}
@@ -289,7 +287,7 @@ export function PairManager({ team, pairs, matches, isOwner, classes = [], level
             pair={editingPair}
             teamPlayers={rosterByLevel}
             classes={classes}
-            matchCount={matchCountByPair.get(editingPair.id) ?? 0}
+            matchCount={matchCountByPair[editingPair.id] ?? 0}
             pairedPlayerIds={pairedIds}
             open={!!editingPairId}
             onOpenChange={(o) => setEditingPairId(o ? editingPairId : null)}

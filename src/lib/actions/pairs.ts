@@ -224,7 +224,7 @@ export async function deletePairAction(pairId: string) {
   const sb = await createAdminClient();
   const { data: pair } = await sb
     .from("pairs")
-    .select("team_id, teams!inner(tournament_id)")
+    .select("id, teams!inner(tournament_id)")
     .eq("id", pairId)
     .single();
 
@@ -232,8 +232,31 @@ export async function deletePairAction(pairId: string) {
   const tournamentId = (pair.teams as unknown as { tournament_id: string }).tournament_id;
   if (!(await assertCanEdit(tournamentId, session.profileId))) return { error: t("tournament.noPermission") };
 
-  const { error: deleteError } = await sb.from("pairs").delete().eq("id", pairId);
-  if (deleteError) return { error: t("tournament.deletePairFailed") };
+  // Deleting a pair nulls it out of its matches (FK SET NULL), which leaves
+  // recorded results without an owner — so any match, in any status, blocks it.
+  // An unknown count blocks too: never `count ?? 0` here.
+  const { count, error: countErr } = await sb
+    .from("matches")
+    .select("id", { count: "exact", head: true })
+    .or(`pair_a_id.eq.${pair.id},pair_b_id.eq.${pair.id}`);
+  if (countErr || count === null) {
+    console.error("[deletePairAction] match count:", countErr);
+    return { error: t("tournament.pairDeleteCheckFailed") };
+  }
+  if (count > 0) return { error: t("tournament.pairDeleteHasMatches", { count }) };
+
+  // .select() returns the rows actually removed: zero means another tab got here
+  // first, and the audit log must not claim this call did it.
+  const { data: deleted, error: deleteError } = await sb
+    .from("pairs")
+    .delete()
+    .eq("id", pair.id)
+    .select("id");
+  if (deleteError) {
+    console.error("[deletePairAction]", deleteError);
+    return { error: t("tournament.deletePairFailed") };
+  }
+  if (deleted.length === 0) return { error: t("tournament.pairNotFound") };
   revalidatePath(`/tournaments/${tournamentId}`);
   await writeAuditLog({
     tournament_id: tournamentId,

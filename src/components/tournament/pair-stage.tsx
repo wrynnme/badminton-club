@@ -28,6 +28,7 @@ export function PairStage({
   teams,
   pairs,
   matches,
+  matchCountByPair = {},
   isOwner,
   pairDivisionThresholds = [],
   matchRowSize,
@@ -38,6 +39,9 @@ export function PairStage({
   teams: TeamWithPlayers[];
   pairs: PairWithPlayers[];
   matches: Match[];
+  /** Counted over ALL matches, not `matches`, which leaves out side-B-only slots.
+   *  Only the edit/delete controls need it, so read-only pages can omit it. */
+  matchCountByPair?: Record<string, number>;
   isOwner: boolean;
   pairDivisionThresholds?: number[];
   matchRowSize?: "compact" | "comfortable";
@@ -226,7 +230,7 @@ export function PairStage({
                 key={t.id}
                 team={t}
                 pairs={pairsByTeam.get(t.id) ?? []}
-                matches={matches}
+                matchCountByPair={matchCountByPair}
                 isOwner={isOwner}
                 classes={classes}
                 levels={levels}
@@ -265,7 +269,7 @@ export function PairStage({
                 key={t.id}
                 team={t}
                 pairs={pairsByTeam.get(t.id) ?? []}
-                matches={matches}
+                matchCountByPair={matchCountByPair}
                 isOwner={isOwner}
                 levels={levels}
               />
