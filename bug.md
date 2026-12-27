@@ -4,11 +4,28 @@ Format: `- [severity] title — context · repro · suggested fix`
 
 ## Open
 
-(no open bugs — อัปเดต 2026-07-07 หลังปิด P1 variety foursome-lock, ดู Resolved.) Every finding from the 2026-06-09 whole-system core review (`docs/reviews/code-review-core-2026-06-09.html` — 1 P0 + 4 P1 + 23 P2) is closed — full records in Resolved.
+- [P2] หน้ารายละเอียดและหน้าแชร์ขึ้น 404 ตอนฐานข้อมูลล่ม — `/tournaments/[id]` (+ bracket, stats), `/clubs/[id]`, `/clubs/[id]/s/[sid]`, `/t/[token]` (+ tv, bracket), `/c/[id]` ทิ้ง `error` ของการอ่านแถวหลักแล้วเรียก `notFound()` คนที่ถือลิงก์จึงเข้าใจว่าถูกลบ · ถ้าแถวหลักอ่านได้แต่การอ่านย่อยพลาด หน้าจะแสดง 0 ทีม / 0 คู่ / 0 แมตช์ · repro: ให้ Supabase ตอบ 500 แล้วเปิดหน้า (ยืนยันในเครื่อง 2026-12-27) · แนวแก้: แยก "อ่านพลาด" ออกจาก "ไม่พบ" ด้วย `require-read.ts`
+- [P2] ทางอื่นที่ทำให้คู่หายหรือเปลี่ยนโดยไม่เช็กแมตช์ (รอเจ้าของตัดสิน) — `deleteTeamAction` (คู่หายตาม CASCADE, แมตช์เหลือช่องว่าง) · `removeTeamPlayerAction` (คู่เหลือคนเดียว) · `importPairsCsvAction` (แทนสมาชิกและ class ของ `pair_id` เดิม และไม่เช็ก error ของการเขียน)
+- [P3] คู่ที่เพิ่มผิดแล้วสร้างตารางไปแล้วเอาออกไม่ได้ — แอปไม่มีปุ่มล้างตารางอย่างเดียว การสร้างตารางใหม่ก็รวมคู่นั้นเข้ามาอีก · เป็นผลตามกติกาใหม่ของ v0.61.0 รอเจ้าของตัดสินว่าต้องมีปุ่มล้างตารางไหม
+- [P3] `deletePairAction` นับแมตช์แล้วค่อยลบ เป็นสองคำสั่ง — ถ้ามีคนสร้างแมตช์แทรกในเสี้ยววินาทีนั้น คู่ยังถูกลบได้ · แนวแก้: RPC เดียวหรือ FK แบบ RESTRICT (ต้องมี migration)
+
+Every finding from the 2026-06-09 whole-system core review (`docs/reviews/code-review-core-2026-06-09.html` — 1 P0 + 4 P1 + 23 P2) is closed — full records in Resolved.
 
 The only non-fix is an intentional **WON'T-FIX (locked design — do not re-open)**: `computeExpenseShares` ceil-per-head over-collects a few baht (100฿/3 → 34×3 = 102). By design — equal players pay the same whole baht, the organizer is never short, and it stays reconciled across the cost-breakdown table + ExpenseManager. A fair largest-remainder split was offered and declined (user, 2026-06-09).
 
 Dated entries below are the historical test-run / fix log (kept per the bug-tracking rule), not open bugs.
+
+### 2026-12-27 (gates ✅ PASS, browser verification ✅ PASS กับฐานข้อมูลจำลอง) — v0.61.0: ฐานข้อมูลหลับ, หน้ารายการตอนล่ม, อัปเดตความปลอดภัย, กันลบคู่ที่มีแมตช์ (branch `fix/uptime-security-pair-guard`)
+
+**แก้:** (1) หน้ารายการ 5 หน้ากลืน `error` ของการอ่าน 17 จุดแล้วแสดงเหมือนว่าง → ทุกจุด throw และขึ้นหน้าขัดข้อง (2) `deletePairAction` ลบคู่ที่มีแมตช์ได้ และปุ่ม X ลบทันทีโดยไม่ถาม → เซิร์ฟเวอร์ปฏิเสธ + กล่องยืนยันกล่องเดียว (3) แท็บคู่ได้รับเฉพาะแมตช์ที่มีฝั่ง A จำนวนแมตช์ของคู่ที่อยู่ฝั่ง B อย่างเดียวจึงเป็น 0 → นับจากแมตช์ทั้งหมด (4) การลบที่แท็บอื่นลบไปก่อนแล้วเคยเขียน audit ว่าลบ → เขียนเฉพาะเมื่อมีแถวถูกลบจริง
+
+**อัปเดตแพ็กเกจ:** next 16.5.3 · zod 4.6.7 · @line/liff 2.32.1 · `npm audit` 36 → 29 (ตัดเครื่องมือพัฒนา 32 → 25)
+
+**Gates:** tsc 0 · vitest 1014/1014 (เดิม 951) · next build ผ่าน · คีย์แปล TH/EN ครบคู่ (มีเทสคุมแล้ว: `message-parity.test.ts`) · ย้อนงานทีละงานในสำเนาแล้ว tsc, เทส และ build ผ่านทั้งสามกรณี
+
+**ดูจริงในเครื่อง (1280 และ 390, production build + Supabase จำลอง):** ล่ม → ลองใหม่ตอนยังล่ม → ฟื้น → ว่างจริง ครบ 5 หน้า · `global-error` ไทย/อังกฤษ/มืด · กล่องลบทั้งสองแบบ แท็บเก่า และอ่านแมตช์พลาด · หน้าขัดข้องและการลองใหม่ทดสอบบน Next 16.2.6 ด้วย
+
+**ยังไม่ได้ทดสอบ:** cron จริงบน Vercel (ต้องตั้ง `CRON_SECRET` ก่อน) · auto-login ในแอป LINE จริงหลังอัปเดต LIFF · ฐานข้อมูลจริง · `npm run e2e` · **ข้อสังเกต:** ถ้าต่อฐานข้อมูลไม่ติดเลย หน้าขัดข้องขึ้นหลังรอราว 14 วินาที เพราะ supabase-js ลองซ้ำเอง 7 วินาทีต่อการอ่านหนึ่งชั้น (`getSession` แล้วตามด้วยรายการ)
 
 ### 2026-08-01 (fixed → v0.60.1) — StandingsTable + ScheduleMatchCard were async components inside client boundaries
 
