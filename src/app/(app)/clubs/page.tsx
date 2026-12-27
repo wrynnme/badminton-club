@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Archive, History } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
+import { requireCount, requireRows } from "@/lib/supabase/require-read";
 import { getSession } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -56,20 +57,19 @@ export default async function ClubsPage() {
   if (session) {
     // Series this user owns, or co-admins via any session (`clubs` row) under it —
     // co-admins are still per-session until P3 lifts them to the series level.
-    const { data: adminRows } = await sb
-      .from("club_admins")
-      .select("club_id")
-      .eq("user_id", session.profileId);
-    const adminClubIds = (adminRows ?? []).map((r) => r.club_id as string);
+    const adminRows = requireRows(
+      "club_admins",
+      await sb.from("club_admins").select("club_id").eq("user_id", session.profileId),
+    );
+    const adminClubIds = adminRows.map((r) => r.club_id as string);
 
     let adminSeriesIds: string[] = [];
     if (adminClubIds.length > 0) {
-      const { data: adminClubs } = await sb
-        .from("clubs")
-        .select("series_id")
-        .in("id", adminClubIds)
-        .not("series_id", "is", null);
-      adminSeriesIds = [...new Set((adminClubs ?? []).map((r) => r.series_id as string))];
+      const adminClubs = requireRows(
+        "clubs of club_admins",
+        await sb.from("clubs").select("series_id").in("id", adminClubIds).not("series_id", "is", null),
+      );
+      adminSeriesIds = [...new Set(adminClubs.map((r) => r.series_id as string))];
     }
 
     // Visible (non-archived) series + a COUNT of the user's own archived series
@@ -82,7 +82,7 @@ export default async function ClubsPage() {
         .is("archived_at", null)
         .or(ownerOrAdminOrFilter(session.profileId, adminSeriesIds)),
       session.isGuest
-        ? Promise.resolve({ count: 0 })
+        ? Promise.resolve({ count: 0, error: null })
         : sb
             .from("club_series")
             .select("id", { count: "exact", head: true })
@@ -93,8 +93,8 @@ export default async function ClubsPage() {
         : fetchMySessionRows(sb, session.profileId, adminClubIds),
     ]);
     myRows = myRowsRes;
-    archivedCount = archivedCountRes.count ?? 0;
-    const seriesList = (seriesRowsRes.data ?? []) as SeriesRow[];
+    archivedCount = requireCount("archived club_series", archivedCountRes);
+    const seriesList: SeriesRow[] = requireRows("club_series", seriesRowsRes);
     const seriesIds = seriesList.map((s) => s.id);
 
     // Every session of every visible series, plus series-level member counts —
@@ -111,8 +111,8 @@ export default async function ClubsPage() {
           .order("created_at", { ascending: false }),
         sb.from("series_members").select("series_id").in("series_id", seriesIds),
       ]);
-      sessions = (sessionsRes.data ?? []) as SessionRow[];
-      for (const r of membersRes.data ?? []) {
+      sessions = requireRows("clubs of club_series", sessionsRes);
+      for (const r of requireRows("series_members", membersRes)) {
         const key = r.series_id as string;
         memberCountMap.set(key, (memberCountMap.get(key) ?? 0) + 1);
       }

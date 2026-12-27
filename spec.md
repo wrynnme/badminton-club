@@ -24,6 +24,9 @@
 - DB queries use `createAdminClient()` (service role key)
 - Revalidation via `revalidatePath()` after every write
 - Atomic multi-row writes go through Postgres RPCs (single transaction): `record_match_score`, `replace_tournament_matches`, `regenerate_tournament_groups`, `reorder_tournament_queue` — granted to `service_role` only
+- **A failed read is not an empty list** (v0.61.0): supabase-js returns `{ data: null, error }` instead of throwing, so list pages (`/tournaments`, `/tournaments/mine`, `/clubs`, `/clubs/mine`, `/clubs/archive`, `my-sessions.server.ts`) pass every read, sub-reads and counts included, through `requireRows` / `requireCount` (`src/lib/supabase/require-read.ts`), which throw. New list reads must do the same. `getSession()` stays fail-open on purpose.
+- **Outage screens** (v0.61.0): `src/app/(app)/error.tsx` (keeps the site header) · `src/app/error.tsx` (public pages, a failing `(app)` layout) · `src/app/global-error.tsx` (root layout failed; own `<html>`, reads the locale/theme cookies itself). Copy lives in the `errors` namespace; the error message, stack and digest are never shown. Retry = `router.refresh()` + `reset()` in one transition (`reset()` alone replays the failed payload). Next's newer `retry` prop is not used, so the screens also work on 16.2.6.
+- **Daily DB keepalive** (v0.61.0): `vercel.json` `crons` → `GET /api/cron/db-keepalive` at `0 1 * * *` UTC (08:00-08:59 Thai time, production only). Needs `CRON_SECRET` (≥16 random characters) on Vercel Production; without it every call is a 401 and the database is never touched. Reads one `id` from `clubs`, `club_series`, `tournaments`; answers 200 `{ok:true}`, or 503 `{ok:false}` on any failure or after 15 s.
 
 ---
 
@@ -36,6 +39,8 @@
 - `pair_level` — DB type `text`; value = `player1.level + player2.level` (numeric sum, stored as text) — no manual input
 - `pair_code` column **removed** — use `pair.id` (UUID) as stable upsert key instead
 - No junction table — players referenced directly on `pairs`
+- **Deleting a pair** (v0.61.0): `deletePairAction` refuses when the pair is in any match (side A or B, any status) and when the count cannot be read (`null` ≠ 0), with a separate message for each. An audit row is written only when a row was really removed. The UI goes through one dialog, `pair-delete-dialog.tsx`, for both the row's X and the edit dialog. Counts come from `countMatchesByPair(allMatches)`, not the pair tab's `matches` prop, which leaves out slots where only side B is filled.
+- **Other paths that still affect pairs, unguarded** (waiting for the owner's decision): deleting a team removes its pairs (CASCADE) and leaves empty match sides; deleting a player leaves a one-member pair; deleting a class removes its matches but keeps the pairs; `importPairsCsvAction` replaces members and class of an existing `pair_id` without checking matches.
 
 ### Group Stage Division
 

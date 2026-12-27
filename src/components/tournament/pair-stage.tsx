@@ -23,11 +23,23 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
+const NO_COUNTS: Record<string, number> = {};
+
+/**
+ * `matchCountByPair` = `countMatchesByPair` over ALL matches (`matches` leaves out
+ * side-B-only slots). The edit/delete controls rely on it, and a missing count
+ * would read as "no matches", so only a page that is always read-only may omit it.
+ */
+type EditAccess =
+  | { isOwner: boolean; matchCountByPair: Record<string, number> }
+  | { isOwner: false; matchCountByPair?: undefined };
+
 export function PairStage({
   tournamentId,
   teams,
   pairs,
   matches,
+  matchCountByPair = NO_COUNTS,
   isOwner,
   pairDivisionThresholds = [],
   matchRowSize,
@@ -38,7 +50,6 @@ export function PairStage({
   teams: TeamWithPlayers[];
   pairs: PairWithPlayers[];
   matches: Match[];
-  isOwner: boolean;
   pairDivisionThresholds?: number[];
   matchRowSize?: "compact" | "comfortable";
   /** Competition-mode classes. When present, the pair tab is class-assignment
@@ -46,7 +57,7 @@ export function PairStage({
   classes?: TournamentClass[];
   /** Skill-level rows (BG…P) for the per-player level Select in PairManager. */
   levels?: Level[];
-}) {
+} & EditAccess) {
   const t = useTranslations("tournament");
   const isCompetition = classes.length > 0;
   const [genPending, startGen] = useTransition();
@@ -226,7 +237,7 @@ export function PairStage({
                 key={t.id}
                 team={t}
                 pairs={pairsByTeam.get(t.id) ?? []}
-                matches={matches}
+                matchCountByPair={matchCountByPair}
                 isOwner={isOwner}
                 classes={classes}
                 levels={levels}
@@ -265,7 +276,7 @@ export function PairStage({
                 key={t.id}
                 team={t}
                 pairs={pairsByTeam.get(t.id) ?? []}
-                matches={matches}
+                matchCountByPair={matchCountByPair}
                 isOwner={isOwner}
                 levels={levels}
               />

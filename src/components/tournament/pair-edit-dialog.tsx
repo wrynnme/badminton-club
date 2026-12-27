@@ -11,7 +11,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { updatePairAction, deletePairAction } from "@/lib/actions/pairs";
+import { PairDeleteDialog } from "@/components/tournament/pair-delete-dialog";
+import { updatePairAction } from "@/lib/actions/pairs";
+import { pairDisplayName } from "@/lib/tournament/pair-display-name";
 import { blockedPairEditFields } from "@/lib/tournament/pair-edit-guards";
 import type { PairWithPlayers, TeamWithPlayers, TournamentClass } from "@/lib/types";
 
@@ -73,13 +75,6 @@ export function PairEditDialog({
   const blocked = blockedPairEditFields(matchCount);
   const locked = blocked.length > 0;
 
-  // Deleting stays enabled even when the pair is locked (deliberate — see
-  // pair-edit-guards.ts), but the confirmation copy must say what actually
-  // happens: a locked pair has scheduled matches that will lose their players.
-  const deleteConfirmMsg = matchCount > 0
-    ? t("pairEditDialog.confirmDeleteLocked", { count: matchCount })
-    : t("pairEditDialog.confirmDelete");
-
   const toggleMember = (pid: string) => {
     setMembers((s) => {
       if (s.includes(pid)) return s.filter((id) => id !== pid);
@@ -102,16 +97,6 @@ export function PairEditDialog({
     toast.success(t("pairEditDialog.toastSaved"));
     onOpenChange(false);
   });
-
-  const remove = () => {
-    if (!confirm(deleteConfirmMsg)) return;
-    startTransition(async () => {
-      const res = await deletePairAction(pair.id);
-      if (res && "error" in res) { toast.error(res.error); return; }
-      toast.success(t("pairEditDialog.toastDeleted"));
-      onOpenChange(false);
-    });
-  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -184,18 +169,25 @@ export function PairEditDialog({
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-2">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button type="button" variant="ghost" size="sm" disabled={isPending}
-                  className="text-destructive hover:text-destructive" onClick={remove}>
-                  <Trash2 className="h-4 w-4" />
-                  {t("pairEditDialog.btnDelete")}
-                </Button>
-              }
-            />
-            <TooltipContent>{deleteConfirmMsg}</TooltipContent>
-          </Tooltip>
+          <PairDeleteDialog
+            pair={pair}
+            matchCount={matchCount}
+            onDeleted={() => onOpenChange(false)}
+            renderTrigger={(openDelete) => (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button type="button" variant="ghost" size="sm" disabled={isPending}
+                      className="text-destructive hover:text-destructive" onClick={openDelete}>
+                      <Trash2 className="h-4 w-4" />
+                      {t("pairEditDialog.btnDelete")}
+                    </Button>
+                  }
+                />
+                <TooltipContent>{t("pairDeleteDialog.tooltipDelete", { name: pairDisplayName(pair) })}</TooltipContent>
+              </Tooltip>
+            )}
+          />
           <div className="flex gap-2">
             <Button type="button" variant="ghost" size="sm" disabled={isPending}
               onClick={() => onOpenChange(false)}>
