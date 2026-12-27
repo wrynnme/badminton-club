@@ -1,0 +1,9 @@
+{
+  "title": "Temporarily unavailable",
+  "description": "This page could not load right now. Data not showing up here does not mean your data is gone. Wait a moment, then try again.",
+  "retry": "Try again",
+  "retrying": "Trying again...",
+  "retryTip": "Load this page's data from the server again",
+  "home": "Back to home",
+  "homeTip": "Leave this page and go to the home page"
+}
