@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Trophy, Plus } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
+import { requireRows } from "@/lib/supabase/require-read";
 import { getSession } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { getTranslations } from "next-intl/server";
@@ -16,17 +17,19 @@ export default async function MyTournamentsPage() {
 
   let tournaments: Tournament[] = [];
   if (session && !session.isGuest) {
-    const { data: adminRows } = await sb
-      .from("tournament_admins")
-      .select("tournament_id")
-      .eq("user_id", session.profileId);
-    const adminTournamentIds = (adminRows ?? []).map((r) => r.tournament_id);
-    const { data } = await sb
-      .from("tournaments")
-      .select("*")
-      .or(ownerOrAdminOrFilter(session.profileId, adminTournamentIds))
-      .order("created_at", { ascending: false });
-    tournaments = (data ?? []) as Tournament[];
+    const adminRows = requireRows(
+      "tournament_admins",
+      await sb.from("tournament_admins").select("tournament_id").eq("user_id", session.profileId),
+    );
+    const adminTournamentIds = adminRows.map((r) => r.tournament_id);
+    tournaments = requireRows(
+      "tournaments",
+      await sb
+        .from("tournaments")
+        .select("*")
+        .or(ownerOrAdminOrFilter(session.profileId, adminTournamentIds))
+        .order("created_at", { ascending: false }),
+    );
   }
 
   const t = await getTranslations("tournament");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Trophy, Plus } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
+import { requireRows } from "@/lib/supabase/require-read";
 import { getSession } from "@/lib/auth/session";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -14,10 +15,10 @@ export default async function TournamentsPage() {
   const sb = await createAdminClient();
   const session = await getSession();
 
-  const { data: tournaments } = await sb
-    .from("tournaments")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const tournaments: Tournament[] = requireRows(
+    "tournaments",
+    await sb.from("tournaments").select("*").order("created_at", { ascending: false }),
+  );
 
   const t = await getTranslations("tournament");
 
@@ -55,7 +56,7 @@ export default async function TournamentsPage() {
         )}
       </div>
 
-      {!tournaments?.length ? (
+      {!tournaments.length ? (
         <div className="text-center py-16 text-muted-foreground space-y-3">
           <Trophy className="h-12 w-12 mx-auto opacity-20" />
           <p>{t("page.listEmpty")}</p>
@@ -68,7 +69,7 @@ export default async function TournamentsPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {(tournaments as Tournament[]).map((tournament) => (
+          {tournaments.map((tournament) => (
             <TournamentCard key={tournament.id} tournament={tournament} />
           ))}
         </div>

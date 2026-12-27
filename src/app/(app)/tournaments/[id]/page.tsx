@@ -34,6 +34,7 @@ import type { TournamentAdmin } from "@/lib/actions/admins";
 import { getGlobalLevelsAction } from "@/lib/actions/levels";
 import { parseSettings } from "@/lib/tournament/settings";
 import { parseTournamentThresholds } from "@/lib/tournament/divisions";
+import { countMatchesByPair } from "@/lib/tournament/pair-match-count";
 import { TOURNAMENT_STATUS_BADGE } from "@/lib/tournament/status";
 
 export const dynamic = "force-dynamic";
@@ -274,6 +275,7 @@ export default async function TournamentDetailPage({
               teams={teams}
               pairs={pairs}
               matches={allMatches.filter((m) => m.pair_a_id)}
+              matchCountByPair={countMatchesByPair(allMatches)}
               isOwner={canEdit}
               pairDivisionThresholds={parseTournamentThresholds(t.pair_division_thresholds)}
               classes={isCompetition ? classes : []}

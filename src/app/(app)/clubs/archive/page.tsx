@@ -2,6 +2,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createAdminClient } from "@/lib/supabase/server";
+import { requireRows } from "@/lib/supabase/require-read";
 import { getSession } from "@/lib/auth/session";
 import { dateFnsLocaleOf } from "@/i18n/date-fns-locale";
 import { ArchivedSeriesSection, type ArchivedSeriesEntry } from "@/components/club/archived-series-section";
@@ -21,13 +22,16 @@ export default async function ClubsArchivePage() {
 
   let archivedEntries: ArchivedSeriesEntry[] = [];
   if (session && !session.isGuest) {
-    const { data } = await sb
-      .from("club_series")
-      .select("id, name, archived_at")
-      .eq("owner_id", session.profileId)
-      .not("archived_at", "is", null)
-      .order("archived_at", { ascending: false });
-    archivedEntries = ((data ?? []) as { id: string; name: string; archived_at: string }[]).map(
+    const rows: { id: string; name: string; archived_at: string }[] = requireRows(
+      "archived club_series",
+      await sb
+        .from("club_series")
+        .select("id, name, archived_at")
+        .eq("owner_id", session.profileId)
+        .not("archived_at", "is", null)
+        .order("archived_at", { ascending: false }),
+    );
+    archivedEntries = rows.map(
       (row): ArchivedSeriesEntry => ({
         seriesId: row.id,
         name: row.name,
