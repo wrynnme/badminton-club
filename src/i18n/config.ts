@@ -24,6 +24,7 @@ export const NAMESPACES = [
   "validation", // zod / form error messages
   "actions", // server-action error / toast strings
   "admin", // site-owner /admin page (global settings)
+  "errors", // outage screens (error.tsx, global-error.tsx)
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];
